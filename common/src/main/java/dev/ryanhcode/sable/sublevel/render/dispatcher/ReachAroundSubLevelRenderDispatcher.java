@@ -15,7 +15,7 @@ import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 /**
  * Minecraft 1.20.1 equivalent of upstream Sable's Sodium reach-around renderer.
  *
- * <p>Embeddium replaces vanilla terrain compilation, so sub-level chunks need
+ * <p>Sodium replaces vanilla terrain compilation, so sub-level chunks need
  * their own vanilla dispatcher. In particular, its synchronous builder pack
  * must not be Minecraft's RenderBuffers.fixedBufferPack(), which is also used
  * by block-entity and GUI rendering on this target.</p>
@@ -28,11 +28,17 @@ public final class ReachAroundSubLevelRenderDispatcher extends VanillaSubLevelRe
     private ChunkRenderDispatcher getSectionRenderDispatcher(final LevelRenderer levelRenderer,
                                                               final ClientLevel level) {
         if (this.sectionRenderDispatcher == null) {
+            final Minecraft minecraft = Minecraft.getInstance();
             this.fixedBufferPack = new ChunkBufferBuilderPack();
             this.sectionRenderDispatcher = new ChunkRenderDispatcher(
-                    level, levelRenderer, Util.backgroundExecutor(),
-                    false, // caps the buffer count at 4 instead of one per core
-                    this.fixedBufferPack);
+                    level, levelRenderer, Util.backgroundExecutor(), minecraft.is64Bit(), this.fixedBufferPack);
+
+            // Sodium creates every dispatcher without build buffers, so nothing would ever be compiled
+            final int builders = Math.max(1, Runtime.getRuntime().availableProcessors() / 4);
+            while (this.sectionRenderDispatcher.freeBuffers.size() < builders) {
+                this.sectionRenderDispatcher.freeBuffers.add(new ChunkBufferBuilderPack());
+            }
+            this.sectionRenderDispatcher.freeBufferCount = this.sectionRenderDispatcher.freeBuffers.size();
         }
 
         this.sectionRenderDispatcher.setLevel(level);

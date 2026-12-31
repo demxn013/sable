@@ -105,5 +105,7 @@ accessible field net/minecraft/server/level/DistanceManager tickingTicketsTracke
 accessible method net/minecraft/server/level/DistanceManager addTicket (JLnet/minecraft/server/level/Ticket;)V
 accessible method net/minecraft/server/level/DistanceManager removeTicket (JLnet/minecraft/server/level/Ticket;)V
 
+accessible field net/minecraft/client/renderer/chunk/ChunkRenderDispatcher freeBuffers Ljava/util/Queue;
+accessible field net/minecraft/client/renderer/chunk/ChunkRenderDispatcher freeBufferCount I
 accessible method net/minecraft/client/renderer/chunk/ChunkRenderDispatcher$RenderChunk updateGlobalBlockEntities (Ljava/util/Collection;)V
 accessible class net/minecraft/client/renderer/chunk/ChunkRenderDispatcher$CompiledChunk

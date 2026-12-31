@@ -36,6 +36,7 @@ maven('DevOS', 'https://mvn.devos.one/snapshots', 'com.tterrag.registrate_fabric
 maven('DevOS Releases', 'https://mvn.devos.one/releases', 'io.github.fabricators_of_create')
 maven('Jamies White Shirt', 'https://maven.jamieswhiteshirt.com/libs-release', 'com.jamieswhiteshirt')
 maven('Fuzs Mod Resources', 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/', 'fuzs')
+maven('JitPack', 'https://jitpack.io', 'com.github.bawnorton')
 maven('Modrinth', 'https://api.modrinth.com/maven', 'maven.modrinth')
 
 dependencies {
@@ -51,6 +52,9 @@ dependencies {
     include(implementation("org.apache.maven:maven-artifact:3.8.5"))
     include(implementation("at.yawk.lz4:lz4-java:1.11.0"))
     include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.5.3")))
+
+    // cancels the Veil mixin that breaks on current Sodium, see SableMixinCanceller
+    include(implementation(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.2.0")))
 
     include(modApi("foundry.veil:Veil-fabric-${minecraft_version}:${veil_version}"))
     include(modApi("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forgeconfigapiport_version}"))
@@ -78,6 +82,7 @@ dependencies {
     modCompileOnly "maven.modrinth:sodium:${sodium_version}"
     modCompileOnly "maven.modrinth:iris:${iris_version}"
     modCompileOnly "maven.modrinth:cc-tweaked:${cc_tweaked_version}"
+    modCompileOnly "maven.modrinth:jade:${jade_version}"
 
     // annotations used by Create's classes
     compileOnly 'com.google.code.findbugs:jsr305:3.0.2'

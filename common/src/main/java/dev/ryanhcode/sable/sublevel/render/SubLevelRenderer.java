@@ -78,7 +78,7 @@ public final class SubLevelRenderer {
         VANILLA {
             @Override
             public boolean isSupported() {
-                return !isEmbeddiumLoaded();
+                return !isSodiumLoaded();
             }
 
             @Override
@@ -89,7 +89,7 @@ public final class SubLevelRenderer {
         SODIUM_REACHAROUND {
             @Override
             public boolean isSupported() {
-                return isEmbeddiumLoaded();
+                return isSodiumLoaded();
             }
 
             @Override
@@ -98,8 +98,8 @@ public final class SubLevelRenderer {
             }
         };
 
-        private static boolean isEmbeddiumLoaded() {
-            return Veil.platform().isModLoaded("embeddium");
+        private static boolean isSodiumLoaded() {
+            return Veil.platform().isModLoaded("sodium");
         }
 
         public abstract boolean isSupported();

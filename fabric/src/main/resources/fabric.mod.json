@@ -22,6 +22,9 @@
     "client": [
       "dev.ryanhcode.sable.fabric.client.SableFabricClient"
     ],
+    "mixinsquared": [
+      "dev.ryanhcode.sable.fabric.SableMixinCanceller"
+    ],
     "fabric-gametest": [
       "dev.ryanhcode.sable.fabric.gametest.AssemblyTest",
       "dev.ryanhcode.sable.fabric.gametest.PhysicsTest"

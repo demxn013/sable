@@ -7,6 +7,8 @@ import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.render.dispatcher.SubLevelRenderDispatcher;
+import com.mojang.blaze3d.vertex.PoseStack;
+import foundry.veil.fabric.ext.LevelRendererExtension;
 import me.jellysquid.mods.sodium.client.render.chunk.ChunkRenderMatrices;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Camera;
@@ -124,6 +126,18 @@ public abstract class SodiumWorldRendererMixin {
             shader.clear();
             renderType.clearRenderState();
         }
+    }
+
+    /**
+     * Replaces Veil's own hook, which does not match this Sodium version.
+     */
+    @Inject(method = "drawChunkLayer(Lnet/minecraft/client/renderer/RenderType;Lme/jellysquid/mods/sodium/client/render/chunk/ChunkRenderMatrices;DDD)V", at = @At("TAIL"))
+    private void sable$renderVeilStage(final RenderType renderType, final ChunkRenderMatrices matrices,
+                                       final double cameraX, final double cameraY, final double cameraZ,
+                                       final CallbackInfo ci) {
+        final PoseStack poseStack = new PoseStack();
+        poseStack.mulPoseMatrix(new Matrix4f(matrices.modelView()));
+        ((LevelRendererExtension) Minecraft.getInstance().levelRenderer).veil$renderStage(renderType, poseStack, new Matrix4f(matrices.projection()));
     }
 
     @Inject(method = "scheduleRebuildForChunk(IIIZ)V", at = @At("TAIL"))
