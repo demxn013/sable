@@ -15,6 +15,11 @@
 
 <p>Sable is an intrusive library mod for Minecraft that adds my take on interactive moving block structures, called "sub-levels". Sub-levels contain normal Minecraft chunks, entities, and block-entities, but exist at a separate dynamic position and orientation within Minecraft levels. My goal is to maximize compatibility, performance, and immersion of interacting with sub-levels, as simply as possible.</p>
 
+### Fabric 1.20.1 port
+
+This branch is a private, unofficial port of Sable 2.0.7 to Fabric 1.20.1. Report problems with it here, not to the Sable authors.
+`./gradlew :fabric:build` builds the jar into `fabric/build/libs`.
+
 ### Compatibility Warning
 
 Sable is an incredibly intrusive mod. It makes extensive use of mixins, and is prone to extensive compatibility issues

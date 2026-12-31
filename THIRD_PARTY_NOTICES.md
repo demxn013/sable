@@ -1,6 +1,18 @@
 # Third-party notices
 
-This file records components distributed inside the Sable Forge 1.20.1 port artifact. It does not replace their license terms.
+This file records components distributed inside the Sable Fabric 1.20.1 port artifact. It does not replace their license terms.
+
+## Sable Forge 1.20.1 port
+
+- The Minecraft 1.20.1 changes start from NotAsher999's Forge port of Sable 2.0.5.
+- Source: <https://github.com/NotAsher999/sable-1.20.1>
+- License: PolyForm Shield License 1.0.0, the same as Sable (`LICENSE.md`)
+
+## MixinSquared
+
+- Maven coordinate: `com.github.bawnorton.mixinsquared:mixinsquared-fabric:0.2.0`
+- Project: <https://github.com/Bawnorton/MixinSquared>
+- License declared by the project: MIT License
 
 ## Sable Companion
 
@@ -26,7 +38,7 @@ This file records components distributed inside the Sable Forge 1.20.1 port arti
 
 ## MixinExtras
 
-- Maven coordinate: `io.github.llamalad7:mixinextras-forge:0.5.3`
+- Maven coordinate: `io.github.llamalad7:mixinextras-fabric:0.5.3`
 - Project: <https://github.com/LlamaLad7/MixinExtras>
 - License declared by the artifact POM: MIT License
 - The nested artifact contains `LICENSE_MixinExtras`.
