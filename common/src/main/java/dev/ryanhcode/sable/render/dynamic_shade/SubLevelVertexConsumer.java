@@ -73,11 +73,11 @@ public class SubLevelVertexConsumer implements VertexConsumer {
 
     @Override
     public void putBulkData(final PoseStack.Pose pose, final BakedQuad bakedQuad, final float[] colorMuls,
-                            final float red, final float green, final float blue, final float alpha,
+                            final float red, final float green, final float blue,
                             final int[] lights, final int overlay, final boolean mulColor) {
         this.verticalNormal = !bakedQuad.isShade();
         try {
-            VertexConsumer.super.putBulkData(pose, bakedQuad, colorMuls, red, green, blue, alpha,
+            VertexConsumer.super.putBulkData(pose, bakedQuad, colorMuls, red, green, blue,
                     lights, overlay, mulColor);
         } finally {
             this.verticalNormal = false;

@@ -20,7 +20,7 @@ public abstract class LivingEntityMixin extends Entity {
      * Changes the blockpos offset to use getOnPos
      */
     @Redirect(method = "playBlockFallSound", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"))
-    private BlockState playBlockFallSound(final Level instance, final BlockPos blockPos) {
-        return instance.getBlockState(this.getOnPos(0.2f));
+    private BlockState sable$useTrackedSupportBlock(final Level level, final BlockPos physicalPos) {
+        return level.getBlockState(this.getOnPos(0.2F));
     }
 }

@@ -8,32 +8,31 @@ import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.ChunkBufferBuilderPack;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.RenderBuffers;
-import net.minecraft.client.renderer.SectionBufferBuilderPool;
-import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import net.minecraft.client.renderer.chunk.ChunkRenderDispatcher;
 
-public class ReachAroundSubLevelRenderDispatcher extends VanillaSubLevelRenderDispatcher {
+/**
+ * Minecraft 1.20.1 equivalent of upstream Sable's Sodium reach-around renderer.
+ *
+ * <p>Embeddium replaces vanilla terrain compilation, so sub-level chunks need
+ * their own vanilla dispatcher. In particular, its synchronous builder pack
+ * must not be Minecraft's RenderBuffers.fixedBufferPack(), which is also used
+ * by block-entity and GUI rendering on this target.</p>
+ */
+public final class ReachAroundSubLevelRenderDispatcher extends VanillaSubLevelRenderDispatcher {
 
-    private SectionBufferBuilderPool sectionBufferPool;
-    private SectionRenderDispatcher sectionRenderDispatcher;
+    private ChunkBufferBuilderPack fixedBufferPack;
+    private ChunkRenderDispatcher sectionRenderDispatcher;
 
-    public ReachAroundSubLevelRenderDispatcher() {
-        final int processors = Runtime.getRuntime().availableProcessors();
-        final int num = Math.max(1, processors / 4);
-        this.sectionBufferPool = SectionBufferBuilderPool.allocate(num);
-    }
-
-    private SectionRenderDispatcher getSectionRenderDispatcher(final LevelRenderer levelRenderer, final ClientLevel level) {
+    private ChunkRenderDispatcher getSectionRenderDispatcher(final LevelRenderer levelRenderer,
+                                                              final ClientLevel level) {
         if (this.sectionRenderDispatcher == null) {
-            final Minecraft minecraft = Minecraft.getInstance();
-            final RenderBuffers renderBuffers = minecraft.renderBuffers();
-
-            this.sectionRenderDispatcher = new SectionRenderDispatcher(
-                    level, levelRenderer, Util.backgroundExecutor(), renderBuffers, minecraft.getBlockRenderer(), minecraft.getBlockEntityRenderDispatcher()
-            );
-
-            this.sectionRenderDispatcher.bufferPool = this.sectionBufferPool;
+            this.fixedBufferPack = new ChunkBufferBuilderPack();
+            this.sectionRenderDispatcher = new ChunkRenderDispatcher(
+                    level, levelRenderer, Util.backgroundExecutor(),
+                    false, // caps the buffer count at 4 instead of one per core
+                    this.fixedBufferPack);
         }
 
         this.sectionRenderDispatcher.setLevel(level);
@@ -45,7 +44,6 @@ public class ReachAroundSubLevelRenderDispatcher extends VanillaSubLevelRenderDi
         if (this.sectionRenderDispatcher != null) {
             this.sectionRenderDispatcher.blockUntilClear();
         }
-
         super.rebuild(sublevels);
     }
 
@@ -56,22 +54,22 @@ public class ReachAroundSubLevelRenderDispatcher extends VanillaSubLevelRenderDi
         }
 
         final Minecraft minecraft = Minecraft.getInstance();
-        final LevelRenderer levelRenderer = minecraft.levelRenderer;
-        final SectionRenderDispatcher sectionRenderDispatcher = this.getSectionRenderDispatcher(levelRenderer, subLevel.getLevel());
-
-        return new VanillaChunkedSubLevelRenderData(subLevel, sectionRenderDispatcher);
+        final ChunkRenderDispatcher dispatcher = this.getSectionRenderDispatcher(
+                minecraft.levelRenderer, subLevel.getLevel());
+        return new VanillaChunkedSubLevelRenderData(subLevel, dispatcher);
     }
 
     @Override
     public void preRenderChunks(final Camera camera) {
-        if (this.sectionRenderDispatcher != null) {
-            final Minecraft minecraft = Minecraft.getInstance();
-            this.sectionRenderDispatcher.setCamera(camera.getPosition());
-
-            minecraft.getProfiler().push("sub_level_upload");
-            this.sectionRenderDispatcher.uploadAllPendingUploads();
-            minecraft.getProfiler().pop();
+        if (this.sectionRenderDispatcher == null) {
+            return;
         }
+
+        final Minecraft minecraft = Minecraft.getInstance();
+        this.sectionRenderDispatcher.setCamera(camera.getPosition());
+        minecraft.getProfiler().push("sub_level_upload");
+        this.sectionRenderDispatcher.uploadAllPendingUploads();
+        minecraft.getProfiler().pop();
     }
 
     @Override
@@ -79,9 +77,11 @@ public class ReachAroundSubLevelRenderDispatcher extends VanillaSubLevelRenderDi
         if (this.sectionRenderDispatcher != null) {
             this.sectionRenderDispatcher.dispose();
             this.sectionRenderDispatcher = null;
-            this.sectionBufferPool = null;
         }
-
+        if (this.fixedBufferPack != null) {
+            this.fixedBufferPack.discardAll();
+            this.fixedBufferPack = null;
+        }
         super.free();
     }
 }

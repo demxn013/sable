@@ -8,7 +8,7 @@
     "${mod_author}"
   ],
   "contact": {
-    "sources": "https://github.com/ryanhcode/sable-companion",
+    "sources": "https://github.com/demxn013/sable",
     "issues": "${issues}"
   },
   "accessWidener": "sable.accesswidener",
@@ -21,21 +21,24 @@
     ],
     "client": [
       "dev.ryanhcode.sable.fabric.client.SableFabricClient"
+    ],
+    "fabric-gametest": [
+      "dev.ryanhcode.sable.fabric.gametest.AssemblyTest",
+      "dev.ryanhcode.sable.fabric.gametest.PhysicsTest"
     ]
   },
   "mixins": [
-    "${mod_id}.mixins.json",
-    "${mod_id}-fabric.mixins.json"
+    "sable.mixins.json",
+    "sable-fabric.mixins.json",
+    "sable-create.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=${fabric_loader_version}",
+    "fabricloader": ">=0.16.10",
     "minecraft": "${minecraft_version}",
     "java": ">=${java_version}",
-    "veil": ">=${veil_version}",
-    "fabric-command-api-v2": ">=${fabric_version}",
-    "fabric-lifecycle-events-v1": ">=${fabric_version}",
-    "fabric-resource-loader-v0": ">=${fabric_version}",
-    "fabric-convention-tags-v2": ">=${fabric_version}"
+    "veil": ">=1.0.0",
+    "forgeconfigapiport": ">=8.0.0",
+    "fabric-api": "*"
   },
   "custom": {
     "lithium:options": {
@@ -46,8 +49,9 @@
     }
   },
   "breaks": {
-    "sodium": "<${sodium_version}",
+    "create": "<6.0.8",
+    "sodium": "<0.5.11",
     "scalablelux": "*",
-    "sablecompanion": "<${sable_companion_version}"
+    "sablecompanion": "*"
   }
 }

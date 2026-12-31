@@ -1,6 +1,8 @@
 package dev.ryanhcode.sable.fabric.platform;
 
 import dev.ryanhcode.sable.platform.SablePlatform;
+import net.createmod.catnip.levelWrappers.WrappedServerLevel;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -13,7 +15,7 @@ public class SablePlatformImpl implements SablePlatform {
 
     @Override
     public boolean isWrappedLevel(@Nullable final Level level) {
-        return false;
+        return FabricLoader.getInstance().isModLoaded("create") && level instanceof WrappedServerLevel;
     }
 
     @Override

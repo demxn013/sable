@@ -118,7 +118,7 @@ public class DimensionPhysicsData {
         public static final ReloadListener INSTANCE = new ReloadListener();
 
         public static final String NAME = "dimension_physics";
-        public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("sable", NAME);
+        public static final ResourceLocation ID = new ResourceLocation("sable", NAME);
 
         public ReloadListener() {
             super(ReloadListener.GSON, NAME);

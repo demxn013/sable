@@ -14,50 +14,28 @@ import org.spongepowered.asm.mixin.Unique;
 
 import java.util.Map;
 
-/**
- * Makes block states hold their physics properties
- */
 @Mixin(BlockState.class)
 public class BlockStateMixin implements BlockStateExtension {
-
-    @Unique
-    @Nullable
-    private Object[] sable$properties = null;
+    @Unique @Nullable private Object[] sable$properties;
 
     @Override
-    public void sable$loadProperties(final StateDefinition<Block, BlockState> stateDefinition, final PhysicsBlockPropertiesDefinition definition) {
-        if (this.sable$properties == null) {
-            this.sable$properties = new Object[PhysicsBlockPropertyTypes.count()];
-        }
-
-        this.sable$applyPropertySet(definition.properties());
-
-        if (definition.overrides().isPresent()) {
-            for (final Map.Entry<BlockStateConditionSet, Map<ResourceLocation, Object>> override : definition.overrides().get().entrySet()) {
-                if (override.getKey().matches(stateDefinition, (BlockState) (Object) this)) {
-                    this.sable$applyPropertySet(override.getValue());
-                }
-            }
-        }
+    public void sable$loadProperties(StateDefinition<Block, BlockState> definition, PhysicsBlockPropertiesDefinition properties) {
+        if (this.sable$properties == null) this.sable$properties = new Object[PhysicsBlockPropertyTypes.count()];
+        this.sable$applyPropertySet(properties.properties());
+        properties.overrides().ifPresent(overrides -> overrides.forEach((condition, values) -> {
+            if (condition.matches(definition, (BlockState) (Object) this)) this.sable$applyPropertySet(values);
+        }));
     }
 
     @Unique
-    private void sable$applyPropertySet(final Map<ResourceLocation, Object> properties) {
-        for (final Map.Entry<ResourceLocation, Object> entry : properties.entrySet()) {
-            final int index = PhysicsBlockPropertyTypes.getPropertyType(entry.getKey()).id();
-            this.sable$properties[index] = entry.getValue();
-        }
+    private void sable$applyPropertySet(Map<ResourceLocation, Object> properties) {
+        properties.forEach((id, value) -> this.sable$properties[PhysicsBlockPropertyTypes.getPropertyType(id).id()] = value);
     }
 
     @Override
-    public <T> T sable$getProperty(final PhysicsBlockPropertyTypes.PhysicsBlockPropertyType<T> type) {
-        // return default if we have no properties or the property is not set on this block
-        if (this.sable$properties == null || this.sable$properties[type.id()] == null) {
-            return type.defaultValue();
-        }
-
-        //noinspection unchecked
-        return (T) this.sable$properties[type.id()];
+    @SuppressWarnings("unchecked")
+    public <T> T sable$getProperty(PhysicsBlockPropertyTypes.PhysicsBlockPropertyType<T> type) {
+        return this.sable$properties == null || this.sable$properties[type.id()] == null
+                ? type.defaultValue() : (T) this.sable$properties[type.id()];
     }
-
 }

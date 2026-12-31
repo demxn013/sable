@@ -19,7 +19,7 @@ import java.util.List;
 
 public record ClientboundDimensionPhysicsPacket(List<DimensionPhysics> dimensionPhysics) implements SableTCPPacket {
     public static final CustomPacketPayload.Type<ClientboundDimensionPhysicsPacket> TYPE = new CustomPacketPayload.Type<>(
-            ResourceLocation.fromNamespaceAndPath("sable", "dimension_physics"), ClientboundDimensionPhysicsPacket.class);
+            new ResourceLocation("sable", "dimension_physics"), ClientboundDimensionPhysicsPacket.class);
 
     public static final StreamCodec<ByteBuf, ClientboundDimensionPhysicsPacket> CODEC = StreamCodec.composite(
             ByteBufCodecs.collection(

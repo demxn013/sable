@@ -15,23 +15,22 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
+/** Exact upstream behavior admitted through the Forge 1.20.1 target source set. */
 @Mixin(BlockEntityRenderDispatcher.class)
 public abstract class BlockEntityRenderDispatcherMixin implements BlockEntityRenderDispatcherExtension {
-
     @Unique
     private Vec3 sable$cameraPos;
 
     @Redirect(method = "setupAndRender", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;getLightColor(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)I"))
     private static int sable$getLightColor(final BlockAndTintGetter blockAndTintGetter, final BlockPos blockPos) {
         final ClientSubLevel subLevel = Sable.HELPER.getContainingClient(blockPos);
-
         final int existingColor = LevelRenderer.getLightColor(blockAndTintGetter, blockPos);
         return subLevel != null ? subLevel.scaleLightColor(existingColor) : existingColor;
     }
 
     @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/blockentity/BlockEntityRenderer;shouldRender(Lnet/minecraft/world/level/block/entity/BlockEntity;Lnet/minecraft/world/phys/Vec3;)Z"), index = 1)
-    public Vec3 sable$moveCameraPosForCheck(final Vec3 pCameraPos) {
-        return this.sable$cameraPos != null ? this.sable$cameraPos : pCameraPos;
+    public Vec3 sable$moveCameraPosForCheck(final Vec3 cameraPos) {
+        return this.sable$cameraPos != null ? this.sable$cameraPos : cameraPos;
     }
 
     @Override

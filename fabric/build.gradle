@@ -1,25 +1,42 @@
-import net.fabricmc.loom.task.RemapJarTask
-
 plugins {
-    id 'me.modmuss50.mod-publish-plugin'
     id 'net.fabricmc.fabric-loom-remap'
-    id 'multiloader-loader'
+    id 'maven-publish'
 }
 
-evaluationDependsOn(":sable_rapier")
-tasks.register("remapRapierJar", RemapJarTask) {
-    def rapier = project(":sable_rapier")
-    def jar = rapier.tasks.named("jar", Jar)
-    dependsOn(jar)
-
-    inputFile = jar.flatMap { it.archiveFile }
-    archiveFileName = jar.flatMap { it.archiveFileName }
+base {
+    archivesName = "${mod_id}-fabric-${minecraft_version}"
 }
 
-remapJar {
-    dependsOn "remapRapierJar"
-    nestedJars.from(remapRapierJar.archiveFile)
+java {
+    withSourcesJar()
 }
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = java_version as int
+    options.encoding = 'UTF-8'
+}
+
+// The game code, the physics backend and the companion API are all shipped in the one Fabric jar.
+sourceSets.main {
+    java.srcDirs '../common/src/main/java', '../sable_companion/src/main/java', '../sable_rapier/src/main/java'
+    resources.srcDirs '../common/src/main/resources', '../sable_rapier/src/main/resources'
+}
+
+def maven = { String mavenName, String mavenUrl, String... groups ->
+    repositories.exclusiveContent {
+        forRepository { repositories.maven { name = mavenName; url = mavenUrl } }
+        filter { groups.each { includeGroupAndSubgroups(it) } }
+    }
+}
+
+maven('ParchmentMC', 'https://maven.parchmentmc.org', 'org.parchmentmc')
+maven('BlameJared', 'https://maven.blamejared.com', 'foundry.veil', 'gg.moonflower')
+maven('Create', 'https://maven.createmod.net', 'net.createmod', 'dev.engine-room')
+maven('DevOS', 'https://mvn.devos.one/snapshots', 'com.tterrag.registrate_fabric', 'io.github.tropheusj')
+maven('DevOS Releases', 'https://mvn.devos.one/releases', 'io.github.fabricators_of_create')
+maven('Jamies White Shirt', 'https://maven.jamieswhiteshirt.com/libs-release', 'com.jamieswhiteshirt')
+maven('Fuzs Mod Resources', 'https://raw.githubusercontent.com/Fuzss/modresources/main/maven/', 'fuzs')
+maven('Modrinth', 'https://api.modrinth.com/maven', 'maven.modrinth')
 
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
@@ -29,63 +46,81 @@ dependencies {
     }
 
     modImplementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
-    modImplementation fabricApi.module("fabric-command-api-v2", project.fabric_version)
-    modImplementation fabricApi.module("fabric-lifecycle-events-v1", project.fabric_version)
-    modImplementation fabricApi.module("fabric-resource-loader-v0", project.fabric_version)
-    modImplementation fabricApi.module("fabric-convention-tags-v2", project.fabric_version)
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 
     include(implementation("org.apache.maven:maven-artifact:3.8.5"))
+    include(implementation("at.yawk.lz4:lz4-java:1.11.0"))
+    include(implementation(annotationProcessor("io.github.llamalad7:mixinextras-fabric:0.5.3")))
 
-    include(modApi("dev.ryanhcode.sable-companion:sable-companion-fabric-$minecraft_version:$sable_companion_version"))
+    include(modApi("foundry.veil:Veil-fabric-${minecraft_version}:${veil_version}"))
+    include(modApi("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forgeconfigapiport_version}"))
 
-    modCompileOnly "net.caffeinemc:sodium-fabric:${rootProject.sodium_version}"
-    modCompileOnly "maven.modrinth:distanthorizons:${rootProject.distant_horizons_version}"
-    modCompileOnly "maven.modrinth:sodium-extras:fabric-${minecraft_version}-$sodiumextras_version"
-    modCompileOnly "maven.modrinth:shoulder-surfing-reloaded:${minecraft_version}-${project.shouldersurfing_version}+fabric"
+    // Create ships these inside its own jar, so they are only needed on the compile classpath
+    modCompileOnly("net.createmod.ponder:Ponder-Fabric-${minecraft_version}:${ponder_version}") { transitive = false }
+    modCompileOnly("dev.engine-room.flywheel:flywheel-fabric-${minecraft_version}:${flywheel_version}") { transitive = false }
+    modCompileOnly("com.tterrag.registrate_fabric:Registrate:${registrate_version}") { transitive = false }
+    modCompileOnly("io.github.tropheusj:milk-lib:${milk_lib_version}") { transitive = false }
+    modCompileOnly("com.jamieswhiteshirt:reach-entity-attributes:${reach_entity_attributes_version}") { transitive = false }
+    ['accessors', 'base', 'client_events', 'entity', 'extensions', 'fluids', 'models', 'networking', 'obj_loader', 'tags', 'tool_actions', 'transfer'].each {
+        modCompileOnly("io.github.fabricators_of_create.Porting-Lib:${it}:${porting_lib_version}") { transitive = false }
+    }
+    modCompileOnly("maven.modrinth:create-fabric:${create_version}")
 
-    include(modApi("foundry.veil:veil-fabric-${project.minecraft_version}:${project.veil_version}"))
-    modCompileOnly("foundry.imguimc:imguimc-fabric-${project.minecraft_version}:${project.imguimc_version}")
+    modCompileOnly "maven.modrinth:sodium:${sodium_version}"
+    modCompileOnly "maven.modrinth:iris:${iris_version}"
+    modCompileOnly "maven.modrinth:cc-tweaked:${cc_tweaked_version}"
 
-    runtimeOnly(project(path: ":sable_rapier", configuration: "runtimeElements"))
+    // annotations used by Create's classes
+    compileOnly 'com.google.code.findbugs:jsr305:3.0.2'
 
-    include(modApi("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forgeconfigapiport_version}")) //source: https://github.com/Fuzss/forgeconfigapiport-fabric
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 loom {
-    def aw = project(":common").file("src/main/resources/${mod_id}.accesswidener")
-    if (aw.exists()) {
-        accessWidenerPath.set(aw)
-    }
-    runs {
-        def client = client {
-            client()
-            setConfigName("Fabric Client")
-            ideConfigGenerated(true)
-            runDir("runs/client")
-        }
-        def server = server {
-            server()
-            setConfigName("Fabric Server")
-            ideConfigGenerated(true)
-            runDir("runs/server")
-        }
-
-        clientMixinExport {
-            inherit(client)
-            setConfigName(configName + " | Mixin Export")
-            vmArg("-Dmixin.debug.export=true")
-            runDir("runs/client")
-        }
-        serverMixinExport {
-            inherit(server)
-            setConfigName(configName + " | Mixin Export")
-            vmArg("-Dmixin.debug.export=true")
-            runDir("runs/server")
-        }
+    accessWidenerPath = file("../common/src/main/resources/${mod_id}.accesswidener")
+    mixin.defaultRefmapName = "${mod_id}.refmap.json"
+    runs.configureEach {
+        ideConfigGenerated(true)
+        runDir("runs/${name}")
     }
 }
 
-repositories {
-    mavenLocal()
-    maven { url = "https://maven.quiltmc.org/repository/release" }
+processResources {
+    def expandProps = [
+            'version'                : version,
+            'minecraft_version'      : minecraft_version,
+            'fabric_version'         : fabric_version,
+            'fabric_loader_version'  : fabric_loader_version,
+            'mod_name'               : mod_name,
+            'mod_author'             : mod_author,
+            'mod_id'                 : mod_id,
+            'license'                : license,
+            'issues'                 : issues,
+            'description'            : mod_description,
+            'java_version'           : java_version,
+            'veil_version'           : veil_version,
+    ]
+    inputs.properties(expandProps)
+    filesMatching('fabric.mod.json') {
+        expand expandProps
+    }
+}
+
+[jar, sourcesJar].each {
+    it.from(rootProject.files('LICENSE.md', 'THIRD_PARTY_NOTICES.md'))
+}
+
+test {
+    useJUnitPlatform()
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            artifactId = base.archivesName.get()
+            from components.java
+        }
+    }
 }

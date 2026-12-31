@@ -2,6 +2,7 @@ package dev.ryanhcode.sable.fabric.platform;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.ryanhcode.sable.neoforge.compatibility.flywheel.FlywheelCompatNeoForge;
 import dev.ryanhcode.sable.platform.SableSubLevelRenderPlatform;
 import dev.ryanhcode.sable.sublevel.render.vanilla.SingleBlockSubLevelWrapper;
 import net.minecraft.client.Minecraft;
@@ -32,6 +33,8 @@ public class SableSubLevelRenderPlatformImpl implements SableSubLevelRenderPlatf
 
     @Override
     public void tryAddFlywheelVisual(final BlockEntity blockEntity) {
-        // no-op
+        if (FlywheelCompatNeoForge.FLYWHEEL_LOADED) {
+            FlywheelCompatNeoForge.tryAddVisual(blockEntity);
+        }
     }
 }

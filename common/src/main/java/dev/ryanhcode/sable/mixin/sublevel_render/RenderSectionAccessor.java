@@ -9,7 +9,6 @@ import java.util.Set;
 
 @Mixin(ChunkRenderDispatcher.RenderChunk.class)
 public interface RenderSectionAccessor {
-
     @Accessor
     Set<BlockEntity> getGlobalBlockEntities();
 }

@@ -34,7 +34,7 @@ import org.slf4j.Logger;
 public class PhysicsBlockPropertiesDefinitionLoader extends SimpleJsonResourceReloadListener {
     private static final Logger LOGGER = LogUtils.getLogger();
     public static final String NAME = "physics_block_properties";
-    public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("sable", NAME);
+    public static final ResourceLocation ID = new ResourceLocation("sable", NAME);
 
     protected static final Gson GSON = new Gson();
     public static final PhysicsBlockPropertiesDefinitionLoader INSTANCE = new PhysicsBlockPropertiesDefinitionLoader();

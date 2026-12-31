@@ -11,19 +11,17 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/**
- * Makes view area calls redirect to data renderers
- */
+/** Exact upstream dirty-section redirect admitted through the Forge 1.20.1 target source set. */
 @Mixin(ViewArea.class)
 public class ViewAreaMixin {
-
     @Inject(method = "setDirty", at = @At("HEAD"), cancellable = true)
-    private void sable$setDirty(final int x, final int y, final int z, final boolean playerChanged, final CallbackInfo ci) {
-        final SubLevelContainer plotContainer = ((SubLevelContainerHolder) Minecraft.getInstance().level).sable$getPlotContainer();
+    private void sable$setDirty(final int x, final int y, final int z,
+                                final boolean playerChanged, final CallbackInfo ci) {
+        final SubLevelContainer plotContainer = ((SubLevelContainerHolder) Minecraft.getInstance().level)
+                .sable$getPlotContainer();
         final LevelPlot plot = plotContainer.getPlot(x, z);
-
         if (plot != null) {
-            (((ClientSubLevel) plot.getSubLevel()).getRenderData()).setDirty(x, y, z, playerChanged);
+            ((ClientSubLevel) plot.getSubLevel()).getRenderData().setDirty(x, y, z, playerChanged);
             ci.cancel();
         }
     }

@@ -2,11 +2,13 @@ package dev.ryanhcode.sable.fabric.client;
 
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.SableClient;
+import dev.ryanhcode.sable.network.tcp.SablePacketManager;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import dev.ryanhcode.sable.SableClientConfig;
 import dev.ryanhcode.sable.physics.config.FloatingBlockMaterialDataHandler;
 import dev.ryanhcode.sable.sublevel.render.SubLevelRenderer;
-import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeConfigRegistry;
-import fuzs.forgeconfigapiport.fabric.api.neoforge.v4.NeoForgeModConfigEvents;
+import fuzs.forgeconfigapiport.api.config.v2.ForgeConfigRegistry;
+import fuzs.forgeconfigapiport.api.config.v2.ModConfigEvents;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.resource.IdentifiableResourceReloadListener;
@@ -15,7 +17,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.profiling.ProfilerFiller;
-import net.neoforged.fml.config.ModConfig;
+import net.minecraftforge.fml.config.ModConfig;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
@@ -26,6 +28,7 @@ public final class SableFabricClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         SableClient.init();
+        ClientLifecycleEvents.CLIENT_STARTED.register(client -> SablePacketManager.registerClientReceivers());
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> FloatingBlockMaterialDataHandler.clearMaterials());
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
@@ -40,16 +43,16 @@ public final class SableFabricClient implements ClientModInitializer {
             }
         });
 
-        NeoForgeModConfigEvents.loading(Sable.MOD_ID).register(config -> {
+        ModConfigEvents.loading(Sable.MOD_ID).register(config -> {
             if (config.getSpec().equals(SableClientConfig.SPEC))
                 SableClientConfig.onUpdate(false);
         });
 
-        NeoForgeModConfigEvents.reloading(Sable.MOD_ID).register(config -> {
+        ModConfigEvents.reloading(Sable.MOD_ID).register(config -> {
             if (config.getSpec().equals(SableClientConfig.SPEC))
                 SableClientConfig.onUpdate(true);
         });
 
-        NeoForgeConfigRegistry.INSTANCE.register(Sable.MOD_ID, ModConfig.Type.CLIENT, SableClientConfig.SPEC);
+        ForgeConfigRegistry.INSTANCE.register(Sable.MOD_ID, ModConfig.Type.CLIENT, SableClientConfig.SPEC);
     }
 }

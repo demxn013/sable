@@ -13,7 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 
 public record ClientboundFloatingBlockMaterialPacket(ResourceLocation name, FloatingBlockMaterial material) implements SableTCPPacket {
     public static final Type<ClientboundFloatingBlockMaterialPacket> TYPE = new CustomPacketPayload.Type<>(
-            ResourceLocation.fromNamespaceAndPath("sable", "floating_material"), ClientboundFloatingBlockMaterialPacket.class);
+            new ResourceLocation("sable", "floating_material"), ClientboundFloatingBlockMaterialPacket.class);
 
     public static final StreamCodec<ByteBuf, ClientboundFloatingBlockMaterialPacket> CODEC = StreamCodec.composite(
             ByteBufCodecs.RESOURCE_LOCATION, ClientboundFloatingBlockMaterialPacket::name,

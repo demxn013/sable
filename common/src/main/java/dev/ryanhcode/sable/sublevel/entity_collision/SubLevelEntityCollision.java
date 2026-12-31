@@ -18,6 +18,7 @@ import it.unimi.dsi.fastutil.objects.ObjectSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -115,7 +116,7 @@ public class SubLevelEntityCollision {
         final BoundingBox3d localBounds = sink.localBounds;
         final BoundingBox3d localBounds2 = sink.localBounds2;
 
-        int substeps = Math.clamp((int) (collisionMotion.length() / (0.25 / 16.0)), 1, 10);
+        int substeps = Mth.clamp((int) (collisionMotion.length() / (0.25 / 16.0)), 1, 10);
 
         if (entity instanceof final Player player && player.isLocalPlayer()) {
             substeps = 8;

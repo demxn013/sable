@@ -16,7 +16,7 @@ public class SablePlotPlatformImpl implements SablePlotPlatform {
 
     @Override
     public void readChunkAttachments(final CompoundTag tag, final RegistryAccess registryAccess, final LevelChunk chunk) {
-        ((AttachmentTargetImpl) chunk).fabric_readAttachmentsFromNbt(tag, registryAccess);
+        ((AttachmentTargetImpl) chunk).fabric_readAttachmentsFromNbt(tag);
     }
 
     @Override
@@ -31,6 +31,6 @@ public class SablePlotPlatformImpl implements SablePlotPlatform {
 
     @Override
     public void writeChunkAttachments(final CompoundTag tag, final RegistryAccess registryAccess, final LevelChunk chunk) {
-        ((AttachmentTargetImpl) chunk).fabric_writeAttachmentsToNbt(tag, registryAccess);
+        ((AttachmentTargetImpl) chunk).fabric_writeAttachmentsToNbt(tag);
     }
 }

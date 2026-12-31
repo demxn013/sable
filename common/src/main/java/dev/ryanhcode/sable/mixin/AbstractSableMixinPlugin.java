@@ -27,13 +27,13 @@ import java.util.Set;
 public abstract class AbstractSableMixinPlugin implements IMixinConfigPlugin {
     public static final Logger LOGGER = LogUtils.getLogger();
     private final Object2BooleanMap<String> modLoadedCache = new Object2BooleanOpenHashMap<>();
-    private boolean embeddiumPresent;
+    private boolean sodiumPresent;
 
     @Override
     public void onLoad(final String mixinPackage) {
-        this.embeddiumPresent = Veil.platform().isModLoaded("embeddium");
+        this.sodiumPresent = Veil.platform().isModLoaded("sodium");
 
-        LOGGER.info("Using {} renderer mixins", this.embeddiumPresent ? "Embeddium" : "Vanilla");
+        LOGGER.info("Using {} renderer mixins", this.sodiumPresent ? "Sodium" : "Vanilla");
     }
 
     @Override
@@ -44,11 +44,11 @@ public abstract class AbstractSableMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(final String targetClassName, final String mixinClassName) {
         // TODO: Housekeeping
-        if (mixinClassName.contains(".sublevel_render.impl.embeddium.")) {
-            return this.embeddiumPresent;
+        if (mixinClassName.contains(".sublevel_render.impl.sodium.")) {
+            return this.sodiumPresent;
         }
         if (mixinClassName.contains(".sublevel_render.impl.vanilla.")) {
-            return !this.embeddiumPresent;
+            return !this.sodiumPresent;
         }
 
         if (mixinClassName.startsWith("dev.ryanhcode.sable.mixin.compatibility.") ||

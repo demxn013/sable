@@ -1,9 +1,5 @@
 package dev.ryanhcode.sable.fabric.mixin.block_outline_render;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.llamalad7.mixinextras.sugar.Local;
-import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.ryanhcode.sable.Sable;
@@ -13,28 +9,30 @@ import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Quaterniondc;
 import org.joml.Quaternionf;
 import org.joml.Vector3dc;
-import org.spongepowered.asm.mixin.Debug;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.gen.Invoker;
 
 /**
  * Transforms block hover outlines for sublevels.
  */
-@Debug(export = true)
-@Mixin(value = LevelRenderer.class, priority = 400)
-// Make sure this applies first so the camera can be modified
+// Oculus 1.8.0 modifies renderLevel's entity iterator at priority 999.
+// Apply afterwards so its implicit local-variable discriminator sees vanilla's table.
+@Mixin(value = LevelRenderer.class, priority = 900)
 public abstract class LevelRendererMixin {
 
     // Storage vectors to avoid repeated allocation
@@ -45,45 +43,56 @@ public abstract class LevelRendererMixin {
     @Nullable
     private ClientLevel level;
 
-    @Inject(method = "renderLevel", at = @At("HEAD"))
-    public void modifyCamera(final CallbackInfo ci, @Local(argsOnly = true) final LocalRef<Camera> cameraRef) {
-        this.sable$sublevelCamera.setCamera(cameraRef.get());
-        this.sable$sublevelCamera.setPose(null);
-        cameraRef.set(this.sable$sublevelCamera);
-    }
+    @Invoker("renderHitOutline")
+    protected abstract void sable$invokeRenderHitOutline(PoseStack poseStack, VertexConsumer consumer,
+                                                          Entity entity, double cameraX, double cameraY, double cameraZ,
+                                                          BlockPos blockPos, BlockState blockState);
 
-    @Inject(method = "renderLevel", at = @At("TAIL"))
-    public void clearCamera(final CallbackInfo ci, @Local(argsOnly = true) final LocalRef<Camera> cameraRef) {
-        // This is important to make sure events fired after this mixin still have access to the camera
-        cameraRef.set(this.sable$sublevelCamera.getRenderCamera());
-        this.sable$sublevelCamera.clear();
-    }
-
-    @WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderHitOutline(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V"))
-    private void sable$preRenderHitOutline(final LevelRenderer instance, final PoseStack poseStack, final VertexConsumer consumer, final Entity entity, final double camX, final double camY, final double camZ, final BlockPos pos, final BlockState state, final Operation<Void> original, @Local(argsOnly = true) final Camera camera) {
-        final ClientSubLevel subLevel = (ClientSubLevel) Sable.HELPER.getContaining(this.level, pos);
-
+    @Redirect(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderHitOutline(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;Lnet/minecraft/world/entity/Entity;DDDLnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;)V"))
+    private void sable$renderSubLevelHitOutline(final LevelRenderer context,
+                                                final PoseStack poseStack,
+                                                final VertexConsumer consumer,
+                                                final Entity entity,
+                                                final double cameraX,
+                                                final double cameraY,
+                                                final double cameraZ,
+                                                final BlockPos blockPos,
+                                                final BlockState blockState) {
+        final ClientSubLevel subLevel = (ClientSubLevel) Sable.HELPER.getContaining(this.level, blockPos);
         if (subLevel == null) {
-            original.call(instance, poseStack, consumer, entity, camX, camY, camZ, pos, state);
+            this.sable$invokeRenderHitOutline(poseStack, consumer, entity, cameraX, cameraY, cameraZ,
+                    blockPos, blockState);
             return;
         }
 
+        final Camera camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera();
         poseStack.pushPose();
+        try {
+            this.sable$applySubLevelPose(camera, subLevel.renderPose(), poseStack);
+            final Vec3 localCamera = this.sable$sublevelCamera.getPosition();
+            this.sable$invokeRenderHitOutline(poseStack, consumer, entity,
+                    localCamera.x, localCamera.y, localCamera.z, blockPos, blockState);
+        } finally {
+            poseStack.popPose();
+            this.sable$sublevelCamera.clear();
+        }
+    }
 
-        final Pose3dc pose = subLevel.renderPose();
-
+    @Unique
+    private void sable$applySubLevelPose(final Camera camera, final Pose3dc pose, final PoseStack poseStack) {
+        this.sable$sublevelCamera.setCamera(camera);
         this.sable$sublevelCamera.setPose(pose);
         final Vec3 cameraPosition = this.sable$sublevelCamera.getPosition();
-
+        final Vec3 realCameraPosition = camera.getPosition();
         final Vector3dc position = pose.position();
         final Vector3dc rotationPoint = pose.rotationPoint();
         final Quaterniondc orientation = pose.orientation();
         final Vector3dc scale = pose.scale();
 
         poseStack.translate(
-                (float) (position.x() - camX),
-                (float) (position.y() - camY),
-                (float) (position.z() - camZ)
+                (float) (position.x() - realCameraPosition.x),
+                (float) (position.y() - realCameraPosition.y),
+                (float) (position.z() - realCameraPosition.z)
         );
         poseStack.mulPose(this.sable$orientationStorage.set(orientation));
         poseStack.translate(
@@ -92,11 +101,5 @@ public abstract class LevelRendererMixin {
                 (float) -(rotationPoint.z() - cameraPosition.z)
         );
         poseStack.scale((float) scale.x(), (float) scale.y(), (float) scale.z());
-
-        original.call(instance, poseStack, consumer, entity, cameraPosition.x, cameraPosition.y, cameraPosition.z, pos, state);
-
-        poseStack.popPose();
-
-        this.sable$sublevelCamera.setPose(null);
     }
 }

@@ -12,7 +12,7 @@ import dev.ryanhcode.sable.network.tcp.CustomPacketPayload;
 
 public record ClientboundPhysicsPropertyPacket(PhysicsBlockPropertiesDefinition definition) implements SableTCPPacket {
     public static final Type<ClientboundPhysicsPropertyPacket> TYPE = new CustomPacketPayload.Type<>(
-            ResourceLocation.fromNamespaceAndPath("sable", "physics_property"), ClientboundPhysicsPropertyPacket.class);
+            new ResourceLocation("sable", "physics_property"), ClientboundPhysicsPropertyPacket.class);
 
     public static final StreamCodec<ByteBuf, ClientboundPhysicsPropertyPacket> CODEC = StreamCodec.composite(
             PhysicsBlockPropertiesDefinition.STREAM_CODEC, ClientboundPhysicsPropertyPacket::definition,

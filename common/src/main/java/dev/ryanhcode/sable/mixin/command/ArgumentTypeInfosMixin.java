@@ -14,17 +14,24 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+/** Upstream registration hook, admitted after verifying the 1.20.1 target bytecode. */
 @Mixin(ArgumentTypeInfos.class)
 public abstract class ArgumentTypeInfosMixin {
-
     @Shadow
-    private static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>> ArgumentTypeInfo<A, T> register(final Registry<ArgumentTypeInfo<?, ?>> arg, final String string, final Class<? extends A> class_, final ArgumentTypeInfo<A, T> arg2) {
+    private static <A extends ArgumentType<?>, T extends ArgumentTypeInfo.Template<A>>
+    ArgumentTypeInfo<A, T> register(final Registry<ArgumentTypeInfo<?, ?>> registry,
+                                    final String name,
+                                    final Class<? extends A> argumentClass,
+                                    final ArgumentTypeInfo<A, T> info) {
         return null;
     }
 
     @Inject(method = "bootstrap", at = @At("TAIL"))
-    private static void sable$bootstrap(final Registry<ArgumentTypeInfo<?, ?>> registry, final CallbackInfoReturnable<ArgumentTypeInfo<?, ?>> cir) {
-        register(registry, Sable.MOD_ID + ":sub_level", SubLevelArgumentType.class, new SubLevelArgumentType.Info());
-        register(registry, Sable.MOD_ID + ":vec3_absolute", Vec3ArgumentAbsolute.class, SingletonArgumentInfo.contextFree(Vec3ArgumentAbsolute::vec3));
+    private static void sable$bootstrap(final Registry<ArgumentTypeInfo<?, ?>> registry,
+                                        final CallbackInfoReturnable<ArgumentTypeInfo<?, ?>> cir) {
+        register(registry, Sable.MOD_ID + ":sub_level",
+                SubLevelArgumentType.class, new SubLevelArgumentType.Info());
+        register(registry, Sable.MOD_ID + ":vec3_absolute",
+                Vec3ArgumentAbsolute.class, SingletonArgumentInfo.contextFree(Vec3ArgumentAbsolute::vec3));
     }
 }

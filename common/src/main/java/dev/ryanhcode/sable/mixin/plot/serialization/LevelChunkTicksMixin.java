@@ -12,9 +12,9 @@ import org.spongepowered.asm.mixin.Shadow;
 import java.util.List;
 import java.util.Set;
 
+/** Exact 1.20.1 field-level equivalent of the upstream tick-container copy hook. */
 @Mixin(LevelChunkTicks.class)
-public class LevelChunkTicksMixin<T> implements LevelChunkTicksExtension<T> {
-
+public abstract class LevelChunkTicksMixin<T> implements LevelChunkTicksExtension<T> {
     @Shadow
     private @Nullable List<SavedTick<T>> pendingTicks;
 
@@ -26,8 +26,10 @@ public class LevelChunkTicksMixin<T> implements LevelChunkTicksExtension<T> {
     @Override
     public void sable$copy(final LevelChunkTicks<T> ticks) {
         this.pendingTicks = ((LevelChunkTicksMixin<T>) (Object) ticks).pendingTicks;
-        for (final SavedTick<T> savedTick : this.pendingTicks) {
-            this.ticksPerPosition.add(ScheduledTick.probe(savedTick.type(), savedTick.pos()));
+        if (this.pendingTicks != null) {
+            for (final SavedTick<T> savedTick : this.pendingTicks) {
+                this.ticksPerPosition.add(ScheduledTick.probe(savedTick.type(), savedTick.pos()));
+            }
         }
     }
 }

@@ -29,7 +29,7 @@ public class FloatingBlockMaterialDataHandler {
 
     public static class ReloadListener extends SimpleJsonResourceReloadListener {
         public static final String NAME = "floating_block_material";
-        public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("sable", NAME);
+        public static final ResourceLocation ID = new ResourceLocation("sable", NAME);
 
         private static final Gson GSON = new Gson();
 

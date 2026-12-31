@@ -1,16 +1,13 @@
 {
   "required": true,
   "package": "dev.ryanhcode.sable.fabric.mixin",
-  "compatibilityLevel": "JAVA_21",
+  "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
   "plugin": "dev.ryanhcode.sable.plugin.SableMixinPlugin",
   "client": [
     "block_outline_render.LevelRendererMixin",
     "camera_rotation.CameraMixin",
-    "compatibility.sodiumextras.EmbyToolsMixin",
-    "dynamic_directional_shading.SectionCompilerMixin",
-    "fix_bundle_packet.ClientPacketListenerMixin",
-    "fix_bundle_packet.ClientPlayNetworkAddonMixin",
+    "dynamic_directional_shading.ChunkRenderRebuildTaskMixin",
     "sound.MovingSoundInstanceDelegateMixin"
   ],
   "mixins": [
@@ -20,5 +17,6 @@
   ],
   "injectors": {
     "defaultRequire": 1
-  }
+  },
+  "refmap": "sable.refmap.json"
 }

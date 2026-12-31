@@ -1,7 +1,9 @@
 package dev.ryanhcode.sable.network.tcp;
 
 import dev.ryanhcode.sable.network.codec.StreamCodec;
-import io.netty.buffer.Unpooled;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
@@ -10,139 +12,78 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.NetworkEvent;
-import net.minecraftforge.network.NetworkRegistry;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
 
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiConsumer;
-import java.util.function.Supplier;
 
+/**
+ * Sends typed packets over one Fabric channel per packet id.
+ * Shared by every mod built on Sable, so packets are looked up by their class.
+ */
 public final class SablePacketManager {
-    private static SablePacketManager active;
-
-    private final SimpleChannel channel;
-    private final Set<Integer> registeredDiscriminators = ConcurrentHashMap.newKeySet();
-    private int nextMessageId;
-
-    private SablePacketManager(final ResourceLocation id, final String protocol) {
-        this.channel = NetworkRegistry.ChannelBuilder.named(id)
-                .networkProtocolVersion(() -> protocol)
-                .clientAcceptedVersions(protocol::equals)
-                .serverAcceptedVersions(protocol::equals)
-                .simpleChannel();
-    }
-
-    public static SablePacketManager create(final String namespace, final String protocol) {
-        active = new SablePacketManager(ResourceLocation.fromNamespaceAndPath(namespace, "main"), protocol);
-        return active;
-    }
+    private static final Map<Class<?>, StreamCodec<? super FriendlyByteBuf, ?>> CODECS = new ConcurrentHashMap<>();
+    private static final List<Runnable> CLIENT_RECEIVERS = new ArrayList<>();
 
     public <P extends SableTCPPacket> void registerClientbound(
             final CustomPacketPayload.Type<P> type,
             final StreamCodec<? super FriendlyByteBuf, P> codec,
             final BiConsumer<P, PacketContext> handler) {
-        this.register(this.nextAvailableDiscriminator(), type, codec, handler, NetworkDirection.PLAY_TO_CLIENT);
-    }
-
-    public <P extends SableTCPPacket> void registerClientbound(
-            final int discriminator,
-            final CustomPacketPayload.Type<P> type,
-            final StreamCodec<? super FriendlyByteBuf, P> codec,
-            final BiConsumer<P, PacketContext> handler) {
-        this.register(discriminator, type, codec, handler, NetworkDirection.PLAY_TO_CLIENT);
+        this.registerCodec(type, codec);
+        CLIENT_RECEIVERS.add(() -> ClientReceiver.register(type.id(), codec, handler));
     }
 
     public <P extends SableTCPPacket> void registerServerbound(
             final CustomPacketPayload.Type<P> type,
             final StreamCodec<? super FriendlyByteBuf, P> codec,
             final BiConsumer<P, PacketContext> handler) {
-        this.register(this.nextAvailableDiscriminator(), type, codec, handler, NetworkDirection.PLAY_TO_SERVER);
-    }
-
-    public <P extends SableTCPPacket> void registerServerbound(
-            final int discriminator,
-            final CustomPacketPayload.Type<P> type,
-            final StreamCodec<? super FriendlyByteBuf, P> codec,
-            final BiConsumer<P, PacketContext> handler) {
-        this.register(discriminator, type, codec, handler, NetworkDirection.PLAY_TO_SERVER);
-    }
-
-    private <P extends SableTCPPacket> void register(
-            final int discriminator,
-            final CustomPacketPayload.Type<P> type,
-            final StreamCodec<? super FriendlyByteBuf, P> codec,
-            final BiConsumer<P, PacketContext> handler,
-            final NetworkDirection direction) {
-        if (discriminator < 0 || discriminator > 255) {
-            throw new IllegalArgumentException("Packet discriminator is outside the one-byte Forge range: "
-                    + discriminator);
-        }
-        if (!this.registeredDiscriminators.add(discriminator)) {
-            throw new IllegalArgumentException("Duplicate packet discriminator: " + discriminator);
-        }
-        this.channel.registerMessage(discriminator, type.packetClass(),
-                (packet, buffer) -> codec.encode(buffer, packet),
-                codec::decode,
-                (packet, contextSupplier) -> handle(packet, handler, contextSupplier),
-                java.util.Optional.of(direction));
-    }
-
-    private int nextAvailableDiscriminator() {
-        while (this.registeredDiscriminators.contains(this.nextMessageId)) {
-            this.nextMessageId++;
-        }
-        return this.nextMessageId++;
-    }
-
-    private static <P extends SableTCPPacket> void handle(
-            final P packet,
-            final BiConsumer<P, PacketContext> handler,
-            final Supplier<NetworkEvent.Context> contextSupplier) {
-        final NetworkEvent.Context forgeContext = contextSupplier.get();
-        forgeContext.enqueueWork(() -> {
-            handler.accept(packet, createContext(forgeContext));
+        this.registerCodec(type, codec);
+        ServerPlayNetworking.registerGlobalReceiver(type.id(), (server, player, listener, buffer, sender) -> {
+            final P packet = codec.decode(buffer);
+            server.execute(() -> handler.accept(packet, new ServerPacketContext(player)));
         });
-        forgeContext.setPacketHandled(true);
     }
 
-    public int encodedDiscriminator(final SableTCPPacket packet) {
-        final FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
-        this.channel.encodeMessage(packet, buffer);
-        return buffer.readUnsignedByte();
-    }
-
-    private static PacketContext createContext(final NetworkEvent.Context context) {
-        final ServerPlayer sender = context.getSender();
-        return sender != null ? new ServerPacketContext(sender) : new ClientPacketContext();
-    }
-
-    public static PacketSink player(final ServerPlayer player) {
-        return packet -> requireActive().channel.send(PacketDistributor.PLAYER.with(() -> player), packet);
-    }
-
-    public static PacketSink server() {
-        return packet -> requireActive().channel.sendToServer(packet);
+    private <P extends SableTCPPacket> void registerCodec(final CustomPacketPayload.Type<P> type, final StreamCodec<? super FriendlyByteBuf, P> codec) {
+        if (CODECS.putIfAbsent(type.packetClass(), codec) != null) {
+            throw new IllegalArgumentException("Duplicate packet: " + type.id());
+        }
     }
 
     /**
-     * Converts a Sable clientbound message to Forge 47's vanilla custom-payload
-     * packet so it can retain ordering inside a vanilla bundle with chunk data.
+     * Must be called once from the client entrypoint, after every mod registered its packets.
      */
-    @SuppressWarnings("unchecked")
-    public static Packet<ClientGamePacketListener> clientboundVanillaPacket(final SableTCPPacket packet) {
-        return (Packet<ClientGamePacketListener>) requireActive().channel
-                .toVanillaPacket(packet, NetworkDirection.PLAY_TO_CLIENT);
+    public static void registerClientReceivers() {
+        CLIENT_RECEIVERS.forEach(Runnable::run);
+        CLIENT_RECEIVERS.clear();
     }
 
-    private static SablePacketManager requireActive() {
-        if (active == null) {
-            throw new IllegalStateException("Sable packet manager has not been initialized");
+    @SuppressWarnings("unchecked")
+    private static FriendlyByteBuf encode(final SableTCPPacket packet) {
+        final StreamCodec<? super FriendlyByteBuf, SableTCPPacket> codec = (StreamCodec<? super FriendlyByteBuf, SableTCPPacket>) CODECS.get(packet.getClass());
+        if (codec == null) {
+            throw new IllegalStateException("Packet was never registered: " + packet.getClass().getName());
         }
-        return active;
+        final FriendlyByteBuf buffer = PacketByteBufs.create();
+        codec.encode(buffer, packet);
+        return buffer;
+    }
+
+    public static PacketSink player(final ServerPlayer player) {
+        return packet -> player.connection.send(clientboundVanillaPacket(packet));
+    }
+
+    public static PacketSink server() {
+        return packet -> ClientReceiver.send(packet.type().id(), encode(packet));
+    }
+
+    /**
+     * Converts a packet to a vanilla custom-payload packet, so it can keep its order inside a vanilla bundle with chunk data.
+     */
+    public static Packet<ClientGamePacketListener> clientboundVanillaPacket(final SableTCPPacket packet) {
+        return ServerPlayNetworking.createS2CPacket(packet.type().id(), encode(packet));
     }
 
     @FunctionalInterface
@@ -157,7 +98,27 @@ public final class SablePacketManager {
         }
     }
 
-    private static final class ClientPacketContext implements PacketContext {
+    /**
+     * Kept apart so a dedicated server never loads client classes.
+     */
+    private static final class ClientReceiver implements PacketContext {
+
+        private static <P extends SableTCPPacket> void register(final ResourceLocation id, final StreamCodec<? super FriendlyByteBuf, P> codec, final BiConsumer<P, PacketContext> handler) {
+            ClientPlayNetworking.registerGlobalReceiver(id, (minecraft, listener, buffer, sender) -> {
+                final P packet = codec.decode(buffer);
+                // Bundled packets arrive on the main thread and must be handled in order with the chunk data around them
+                if (minecraft.isSameThread()) {
+                    handler.accept(packet, new ClientReceiver());
+                } else {
+                    minecraft.execute(() -> handler.accept(packet, new ClientReceiver()));
+                }
+            });
+        }
+
+        private static void send(final ResourceLocation id, final FriendlyByteBuf buffer) {
+            ClientPlayNetworking.send(id, buffer);
+        }
+
         @Override
         public Level level() {
             return Minecraft.getInstance().level;
