@@ -26,7 +26,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * remapping.</p>
  */
 @Pseudo
-@Mixin(targets = "net.irisshaders.iris.pipeline.programs.ExtendedShader", remap = false)
+@Mixin(targets = "net.irisshaders.iris.pipeline.programs.ExtendedShader")
 public class ExtendedShaderMixin implements ExtendedShaderExtension {
     @Shadow
     @Final
@@ -52,7 +52,7 @@ public class ExtendedShaderMixin implements ExtendedShaderExtension {
     @Final
     private float[] tempFloats2;
 
-    @Inject(method = "m_173363_", at = @At("HEAD"), remap = false)
+    @Inject(method = "apply", at = @At("HEAD"))
     private void sable$restoreProgramCacheCoherence(final CallbackInfo ci) {
         if (!SableIrisProgramRecovery.isEnabled()) {
             return;

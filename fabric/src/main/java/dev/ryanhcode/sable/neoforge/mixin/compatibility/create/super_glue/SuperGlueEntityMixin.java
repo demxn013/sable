@@ -15,13 +15,10 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import java.util.List;
 
-@Mixin(value = SuperGlueEntity.class, remap = false)
+@Mixin(SuperGlueEntity.class)
 public class SuperGlueEntityMixin {
 
-    @WrapOperation(method = "collectCropped", at = {
-            @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getEntitiesOfClass(Ljava/lang/Class;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;"),
-            @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;m_45976_(Ljava/lang/Class;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;")
-    }, require = 1)
+    @WrapOperation(method = "collectCropped", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getEntitiesOfClass(Ljava/lang/Class;Lnet/minecraft/world/phys/AABB;)Ljava/util/List;"))
     private static List sable$collectGlueEntities(final Level instance, final Class aClass, final AABB aabb,
                                                    final Operation<List> original) {
         if (((LevelAccessor) instance).invokeGetEntities() instanceof final SubLevelInclusiveLevelEntityGetter<Entity> getter) {

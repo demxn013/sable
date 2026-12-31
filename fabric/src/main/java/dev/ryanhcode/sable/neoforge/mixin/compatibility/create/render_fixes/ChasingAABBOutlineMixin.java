@@ -14,14 +14,14 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = ChasingAABBOutline.class, remap = false)
+@Mixin(ChasingAABBOutline.class)
 public abstract class ChasingAABBOutlineMixin extends AABBOutline {
 
     public ChasingAABBOutlineMixin(final AABB bb) {
         super(bb);
     }
 
-    @Inject(method = "render", at = @At(value = "HEAD"), remap = false)
+    @Inject(method = "render", at = @At(value = "HEAD"))
     private void sable$pushPose(final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera, final float pt, final CallbackInfo ci){
         ms.pushPose();
         SublevelRenderOffsetHelper.posePlotToProjected(Sable.HELPER.getContainingClient(this.bb.getCenter()), ms);
@@ -32,7 +32,7 @@ public abstract class ChasingAABBOutlineMixin extends AABBOutline {
         return box.move(SublevelRenderOffsetHelper.translation(box.getCenter()).scale(-1.0));
     }
 
-    @Inject(method = "render", at = @At(value = "RETURN"), remap = false)
+    @Inject(method = "render", at = @At(value = "RETURN"))
     private void sable$popPose(final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera, final float pt, final CallbackInfo ci){
         ms.popPose();
     }

@@ -1,17 +1,24 @@
 {
   "replace": false,
   "values": [
-    "#forge:storage_blocks",
+    "minecraft:coal_block",
+    "minecraft:diamond_block",
+    "minecraft:emerald_block",
+    "minecraft:gold_block",
+    "minecraft:iron_block",
+    "minecraft:lapis_block",
+    "minecraft:netherite_block",
+    "minecraft:quartz_block",
+    "minecraft:raw_copper_block",
+    "minecraft:raw_gold_block",
+    "minecraft:raw_iron_block",
+    "minecraft:redstone_block",
+    {
+      "id": "#c:storage_blocks",
+      "required": false
+    },
     "minecraft:dried_kelp_block",
     "minecraft:hay_block",
-    "#minecraft:anvil",
-    "minecraft:bone_block",
-    "minecraft:slime_block"
-  ],
-  "remove": [
-    { "id": "create:cardboard_block", "required": false },
-    "minecraft:copper_block",
-    "minecraft:slime_block",
-    "minecraft:bone_block"
+    "#minecraft:anvil"
   ]
 }

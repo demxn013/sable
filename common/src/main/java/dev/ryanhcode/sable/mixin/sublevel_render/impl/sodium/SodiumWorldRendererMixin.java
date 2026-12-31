@@ -34,7 +34,7 @@ import java.util.Objects;
  * </p>
  */
 @Pseudo
-@Mixin(targets = "me.jellysquid.mods.sodium.client.render.SodiumWorldRenderer", remap = false)
+@Mixin(targets = "me.jellysquid.mods.sodium.client.render.SodiumWorldRenderer")
 public abstract class SodiumWorldRendererMixin {
 
     /**
@@ -44,7 +44,7 @@ public abstract class SodiumWorldRendererMixin {
      */
     @Inject(method = "setupTerrain(Lnet/minecraft/client/Camera;"
             + "Lme/jellysquid/mods/sodium/client/render/viewport/Viewport;IZZ)V",
-            at = @At("TAIL"), remap = false)
+            at = @At("TAIL"))
     private void sable$compileSubLevelSections(final CallbackInfo ci,
                                                 final @Local(argsOnly = true) Camera camera) {
         final Minecraft minecraft = Minecraft.getInstance();
@@ -77,7 +77,7 @@ public abstract class SodiumWorldRendererMixin {
      * then perform the matching teardown.
      */
     @Inject(method = "drawChunkLayer(Lnet/minecraft/client/renderer/RenderType;Lme/jellysquid/mods/sodium/client/render/chunk/ChunkRenderMatrices;DDD)V",
-            at = @At("TAIL"), remap = false)
+            at = @At("TAIL"))
     private void sable$drawSubLevelSections(final RenderType renderType, final ChunkRenderMatrices matrices,
                                             final double cameraX, final double cameraY, final double cameraZ,
                                             final CallbackInfo ci) {
@@ -126,7 +126,7 @@ public abstract class SodiumWorldRendererMixin {
         }
     }
 
-    @Inject(method = "scheduleRebuildForChunk(IIIZ)V", at = @At("TAIL"), remap = false)
+    @Inject(method = "scheduleRebuildForChunk(IIIZ)V", at = @At("TAIL"))
     private void sable$bridgeSubLevelRebuild(final int x, final int y, final int z,
                                               final boolean playerChanged, final CallbackInfo ci) {
         final ClientLevel level = Minecraft.getInstance().level;

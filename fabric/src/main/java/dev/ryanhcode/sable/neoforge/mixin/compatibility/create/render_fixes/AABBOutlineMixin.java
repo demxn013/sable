@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = AABBOutline.class, remap = false)
+@Mixin(AABBOutline.class)
 public abstract class AABBOutlineMixin extends Outline implements AABBOutlineRenderingOptions {
 
     @Unique
@@ -33,7 +33,7 @@ public abstract class AABBOutlineMixin extends Outline implements AABBOutlineRen
         this.sable$renderWithTransform = newValue;
     }
 
-    @Inject(method = "render", at = @At(value = "HEAD"), remap = false)
+    @Inject(method = "render", at = @At(value = "HEAD"))
     private void sable$pushPose(final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera, final float pt, final CallbackInfo ci) {
         ms.pushPose();
 
@@ -47,7 +47,7 @@ public abstract class AABBOutlineMixin extends Outline implements AABBOutlineRen
         return box.move(SublevelRenderOffsetHelper.translation(box.getCenter()).scale(-1.0));
     }
 
-    @Inject(method = "render", at = @At(value = "RETURN"), remap = false)
+    @Inject(method = "render", at = @At(value = "RETURN"))
     private void sable$popPose(final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera, final float pt, final CallbackInfo ci) {
         ms.popPose();
     }

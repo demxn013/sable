@@ -55,16 +55,25 @@ dependencies {
     include(modApi("foundry.veil:Veil-fabric-${minecraft_version}:${veil_version}"))
     include(modApi("fuzs.forgeconfigapiport:forgeconfigapiport-fabric:${forgeconfigapiport_version}"))
 
-    // Create ships these inside its own jar, so they are only needed on the compile classpath
-    modCompileOnly("net.createmod.ponder:Ponder-Fabric-${minecraft_version}:${ponder_version}") { transitive = false }
-    modCompileOnly("dev.engine-room.flywheel:flywheel-fabric-${minecraft_version}:${flywheel_version}") { transitive = false }
-    modCompileOnly("com.tterrag.registrate_fabric:Registrate:${registrate_version}") { transitive = false }
-    modCompileOnly("io.github.tropheusj:milk-lib:${milk_lib_version}") { transitive = false }
-    modCompileOnly("com.jamieswhiteshirt:reach-entity-attributes:${reach_entity_attributes_version}") { transitive = false }
-    ['accessors', 'base', 'client_events', 'entity', 'extensions', 'fluids', 'models', 'networking', 'obj_loader', 'tags', 'tool_actions', 'transfer'].each {
-        modCompileOnly("io.github.fabricators_of_create.Porting-Lib:${it}:${porting_lib_version}") { transitive = false }
+    // Create ships the libraries inside its own jar. -PwithCreate also loads them in the development game.
+    def createLibs = [
+            "net.createmod.ponder:Ponder-Fabric-${minecraft_version}:${ponder_version}",
+            "dev.engine-room.flywheel:flywheel-fabric-${minecraft_version}:${flywheel_version}",
+            "com.tterrag.registrate_fabric:Registrate:${registrate_version}",
+            "io.github.tropheusj:milk-lib:${milk_lib_version}",
+            "io.github.tropheusj:dripstone-fluid-lib:3.0.2",
+            "com.jamieswhiteshirt:reach-entity-attributes:${reach_entity_attributes_version}",
+            "maven.modrinth:create-fabric:${create_version}",
+    ] + ['accessors', 'attributes', 'base', 'brewing', 'client_events', 'common', 'config', 'core', 'data', 'entity', 'extensions', 'fluids', 'gui_utils', 'lazy_registration',
+         'mixin_extensions', 'model_generators', 'model_loader', 'model_materials', 'models', 'networking', 'obj_loader', 'tags', 'tool_actions', 'transfer', 'utility'].collect {
+        "io.github.fabricators_of_create.Porting-Lib:${it}:${porting_lib_version}"
     }
-    modCompileOnly("maven.modrinth:create-fabric:${create_version}")
+    createLibs.each { lib ->
+        modCompileOnly(lib) { transitive = false }
+        if (project.hasProperty('withCreate')) {
+            modLocalRuntime(lib) { transitive = false }
+        }
+    }
 
     modCompileOnly "maven.modrinth:sodium:${sodium_version}"
     modCompileOnly "maven.modrinth:iris:${iris_version}"
@@ -80,10 +89,18 @@ dependencies {
 
 loom {
     accessWidenerPath = file("../common/src/main/resources/${mod_id}.accesswidener")
-    mixin.defaultRefmapName = "${mod_id}.refmap.json"
-    runs.configureEach {
-        ideConfigGenerated(true)
-        runDir("runs/${name}")
+    runs {
+        gametest {
+            server()
+            name "Game Test"
+            vmArg "-Dfabric-api.gametest"
+            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('junit.xml').get()}"
+        }
+        // -PwithCreate loads Create in the development game
+        configureEach {
+            ideConfigGenerated(true)
+            runDir("runs/${name}")
+        }
     }
 }
 

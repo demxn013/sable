@@ -24,8 +24,7 @@ public class RedstoneLinkNetworkHandlerMixin {
 
     @Redirect(
             method = "updateNetworkOf",
-            at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/redstone/link/RedstoneLinkNetworkHandler;withinRange(Lcom/simibubi/create/content/redstone/link/IRedstoneLinkable;Lcom/simibubi/create/content/redstone/link/IRedstoneLinkable;)Z"),
-            remap = false)
+            at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/redstone/link/RedstoneLinkNetworkHandler;withinRange(Lcom/simibubi/create/content/redstone/link/IRedstoneLinkable;Lcom/simibubi/create/content/redstone/link/IRedstoneLinkable;)Z"))
     private boolean sable$projectComparisons(final IRedstoneLinkable from, final IRedstoneLinkable to, @Local(argsOnly = true) final LevelAccessor levelAccessor) {
         final Level level = (Level) levelAccessor;
 

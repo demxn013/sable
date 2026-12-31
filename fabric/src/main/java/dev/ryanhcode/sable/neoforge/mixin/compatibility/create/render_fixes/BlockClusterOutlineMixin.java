@@ -24,12 +24,12 @@ public class BlockClusterOutlineMixin {
     @Unique
     private Vec3 sable$center = Vec3.ZERO;
 
-    @Inject(method = "<init>", at = @At("TAIL"), remap = false)
+    @Inject(method = "<init>", at = @At("TAIL"))
     private void sable$gatherSublevel(final Iterable<BlockPos> selection, final CallbackInfo ci) {
         this.sable$collection = selection;
     }
 
-    @Inject(method = "render", at = @At("HEAD"), remap = false)
+    @Inject(method = "render", at = @At("HEAD"))
     private void sable$projectFromSublevel(final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera, final float pt, final CallbackInfo ci) {
         ms.pushPose();
         for (final BlockPos pos : this.sable$collection) {
@@ -42,7 +42,7 @@ public class BlockClusterOutlineMixin {
         }
     }
 
-    @ModifyVariable(method = "render", at = @At("HEAD"), remap = false, argsOnly = true)
+    @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true)
     private Vec3 sable$modifyCamera(final Vec3 camera) {
         if (this.sable$center == null) {
             for (final BlockPos pos : this.sable$collection) {
@@ -56,7 +56,7 @@ public class BlockClusterOutlineMixin {
         return camera.add(SublevelRenderOffsetHelper.translation(this.sable$center));
     }
 
-    @Inject(method = "render", at = @At("RETURN"), remap = false)
+    @Inject(method = "render", at = @At("RETURN"))
     private void sable$popPose(final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera, final float pt, final CallbackInfo ci) {
         ms.popPose();
         this.sable$center = Vec3.ZERO;

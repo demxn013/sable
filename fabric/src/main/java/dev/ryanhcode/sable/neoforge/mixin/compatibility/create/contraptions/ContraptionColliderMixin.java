@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(value = ContraptionCollider.class, remap = false)
+@Mixin(ContraptionCollider.class)
 public class ContraptionColliderMixin {
 
     @Unique
@@ -56,10 +56,7 @@ public class ContraptionColliderMixin {
         return createMatrix;
     }
 
-    @WrapOperation(method = "collideEntities", at = {
-            @At(value = "INVOKE", target = "Lcom/simibubi/create/content/contraptions/AbstractContraptionEntity;getBoundingBox()Lnet/minecraft/world/phys/AABB;"),
-            @At(value = "INVOKE", target = "Lcom/simibubi/create/content/contraptions/AbstractContraptionEntity;m_20191_()Lnet/minecraft/world/phys/AABB;")
-    }, require = 1)
+    @WrapOperation(method = "collideEntities", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/contraptions/AbstractContraptionEntity;getBoundingBox()Lnet/minecraft/world/phys/AABB;"))
     private static AABB sable$contraptionBounds(final AbstractContraptionEntity instance, final Operation<AABB> original,
                                                  @Share("subLevel") final LocalRef<SubLevel> contraptionSubLevel) {
         final SubLevel subLevel = Sable.HELPER.getContaining(instance);
@@ -74,10 +71,7 @@ public class ContraptionColliderMixin {
         return original.call(instance);
     }
 
-    @WrapOperation(method = "collideEntities", at = {
-            @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;expandTowards(DDD)Lnet/minecraft/world/phys/AABB;"),
-            @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;m_82363_(DDD)Lnet/minecraft/world/phys/AABB;")
-    }, require = 1)
+    @WrapOperation(method = "collideEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/AABB;expandTowards(DDD)Lnet/minecraft/world/phys/AABB;"))
     private static AABB sable$entityQueryBounds(final AABB instance, final double d, final double e, final double f,
                                                  final Operation<AABB> original,
                                                  @Local(argsOnly = true) final AbstractContraptionEntity contraption,
@@ -93,10 +87,7 @@ public class ContraptionColliderMixin {
         return original.call(instance, d, e, f);
     }
 
-    @WrapOperation(method = "collideEntities", at = {
-            @At(value = "INVOKE", target = "Lcom/simibubi/create/content/contraptions/AbstractContraptionEntity;position()Lnet/minecraft/world/phys/Vec3;"),
-            @At(value = "INVOKE", target = "Lcom/simibubi/create/content/contraptions/AbstractContraptionEntity;m_20182_()Lnet/minecraft/world/phys/Vec3;")
-    }, require = 1)
+    @WrapOperation(method = "collideEntities", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/contraptions/AbstractContraptionEntity;position()Lnet/minecraft/world/phys/Vec3;"))
     private static Vec3 sable$contraptionPosition(final AbstractContraptionEntity instance, final Operation<Vec3> original,
                                                    @Share("subLevel") final LocalRef<SubLevel> contraptionSubLevel) {
         final SubLevel subLevel = contraptionSubLevel.get();

@@ -77,8 +77,10 @@ public abstract class StickerBlockEntityMixin extends SmartBlockEntity implement
     @Shadow
     public abstract boolean isBlockStateExtended();
 
-    @Shadow
-    public abstract void playSound(boolean attach);
+    @Override
+    public boolean sable$hasConstraint() {
+        return this.sable$hasConstraint;
+    }
 
     @Override
     public void sable$removeConstraint() {
@@ -245,9 +247,9 @@ public abstract class StickerBlockEntityMixin extends SmartBlockEntity implement
                 this.sable$hadConstraint = this.sable$hasConstraint;
                 if (this.sable$hasConstraint) {
                     SuperGlueItem.spawnParticles(this.level, this.worldPosition, this.getBlockState().getValue(StickerBlock.FACING), true);
-                    CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.playSound(true));
+                    CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> ((StickerBlockEntity) (Object) this).playSound(true));
                 } else {
-                    CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> this.playSound(false));
+                    CatnipServices.PLATFORM.executeOnClientOnly(() -> () -> ((StickerBlockEntity) (Object) this).playSound(false));
                 }
             }
             return;
@@ -257,10 +259,11 @@ public abstract class StickerBlockEntityMixin extends SmartBlockEntity implement
     }
 
     @Override
-    public void sable$saveToContraption() {
+    public CompoundTag sable$saveToContraption() {
         this.sable$doNotSaveConstraint = true;
-        this.saveWithFullMetadata();
+        final CompoundTag nbt = this.saveWithFullMetadata();
         this.sable$doNotSaveConstraint = false;
+        return nbt;
     }
 
     @Inject(method = "write", at = @At("TAIL"))

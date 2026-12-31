@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(ChasingAABBOutline.class)
 public class ChasingAABBOutlinerMixin {
 
-    @Inject(method = "interpolateBBs", at = @At("HEAD"), remap = false, cancellable = true)
+    @Inject(method = "interpolateBBs", at = @At("HEAD"), cancellable = true)
     private static void sable$bbDistanceCheck(final AABB current, final AABB target, final float pt, final CallbackInfoReturnable<AABB> cir) {
         if (current.getCenter().distanceTo(target.getCenter()) > 100)
             cir.setReturnValue(target);

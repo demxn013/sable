@@ -27,7 +27,7 @@ public abstract class ChunkMapLifecycleMixin {
 
     @Redirect(method = "hasWork", at = @At(value = "INVOKE",
             target = "Lit/unimi/dsi/fastutil/longs/Long2ObjectLinkedOpenHashMap;isEmpty()Z",
-            ordinal = 1, remap = false))
+            ordinal = 1))
     private boolean sable$ignorePlotHoldersDuringClose(
             final Long2ObjectLinkedOpenHashMap<ChunkHolder> updatingChunkMap) {
         return updatingChunkMap.values().stream().noneMatch(holder -> !(holder instanceof PlotChunkHolder));

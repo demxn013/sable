@@ -23,7 +23,7 @@ public abstract class BasinOperatingBlockEntityMixin {
     @Unique
     private int sable$forceUpdateTicks = 0;
 
-    @Inject(method = "tick", at = @At("HEAD"), remap = false)
+    @Inject(method = "tick", at = @At("HEAD"))
     private void sable$forceUpdate(final CallbackInfo ci) {
         if (this.sable$forceUpdateTicks == 5) { //only update every 5 ticks
             this.basinChecker.scheduleUpdate();

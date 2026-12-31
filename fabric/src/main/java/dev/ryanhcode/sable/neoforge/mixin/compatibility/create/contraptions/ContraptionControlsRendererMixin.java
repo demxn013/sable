@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 /**
  * Fixes the rendering for the Contraption Controls to take sublevels into account
  */
-@Mixin(value = ContraptionControlsRenderer.class, remap = false)
+@Mixin(ContraptionControlsRenderer.class)
 public class ContraptionControlsRendererMixin {
     @Redirect(method = "renderInContraption",
             at = @At(value = "FIELD", target = "Lcom/simibubi/create/content/contraptions/behaviour/MovementContext;position:Lnet/minecraft/world/phys/Vec3;", ordinal = 1))

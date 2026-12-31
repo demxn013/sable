@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(SafeBlockEntityRenderer.class)
 public class SafeBlockEntityRendererMixin {
-    @ModifyVariable(method = "shouldCullItem", at = @At("HEAD"), remap = false, argsOnly = true)
+    @ModifyVariable(method = "shouldCullItem", at = @At("HEAD"), argsOnly = true)
     public Vec3 sable$projectItemPos(final Vec3 itemPos) {
         final ClientSubLevel subLevel = Sable.HELPER.getContainingClient(itemPos);
         if (subLevel == null) {

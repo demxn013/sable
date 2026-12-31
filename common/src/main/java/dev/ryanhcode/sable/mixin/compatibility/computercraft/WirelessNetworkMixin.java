@@ -18,8 +18,7 @@ public class WirelessNetworkMixin {
                     value = "INVOKE",
                     target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(Lnet/minecraft/world/phys/Vec3;)D",
                     remap = true
-            ),
-            remap = false
+            )
     )
     private static double getPosition(final Vec3 a, final Vec3 b, @Local(ordinal = 0, argsOnly = true) final PacketReceiver packetReceiver) {
         return Sable.HELPER.distanceSquaredWithSubLevels(packetReceiver.getLevel(), a, b);

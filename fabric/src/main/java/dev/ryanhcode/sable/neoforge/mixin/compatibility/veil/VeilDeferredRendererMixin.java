@@ -14,7 +14,7 @@ import static org.lwjgl.opengl.GL11.GL_NEAREST;
  * format mismatch invalidates the complete blit, including color. Veil 4.3.2,
  * used by the locked upstream, resolves post-processing color explicitly.
  */
-@Mixin(value = VeilDeferredRenderer.class, remap = false)
+@Mixin(VeilDeferredRenderer.class)
 public abstract class VeilDeferredRendererMixin {
     @Redirect(
             method = "blit",

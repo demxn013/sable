@@ -17,7 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Set;
 
-@Mixin(value = ShaderSources.class, remap = false)
+@Mixin(ShaderSources.class)
 public class ShaderSourcesMixin {
     private static final Map<ResourceLocation, ResourceLocation> SABLE$SOURCE_ALIASES = sable$sourceAliases();
 

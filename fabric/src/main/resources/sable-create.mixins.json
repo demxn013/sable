@@ -1,7 +1,6 @@
 {
   "required": true,
   "package": "dev.ryanhcode.sable.neoforge.mixin",
-  "refmap": "sable.refmap.json",
   "compatibilityLevel": "JAVA_17",
   "minVersion": "0.8",
   "mixins": [
@@ -36,7 +35,6 @@
     "compatibility.create.display_link.DisplayLinkBlockMixin",
     "compatibility.create.ejector.EjectorBlockEntityMixin",
     "compatibility.create.ejector.EjectorBlockMixin",
-    "compatibility.create.elevator_controls.ElevatorControlsHandlerMixin",
     "compatibility.create.entity_falls_on_block.BasinBlockMixin",
     "compatibility.create.entity_falls_on_block.BeltMillstoneBlocksMixin",
     "compatibility.create.entity_falls_on_block.SawBlockMixin",
@@ -83,6 +81,7 @@
     "compatibility.create.sticker.ContraptionMixin",
     "compatibility.create.sticker.StickerBlockEntityMixin",
     "compatibility.create.sticker.StickerBlockMixin",
+    "compatibility.create.sticker.StickerPeripheralMixin",
     "compatibility.create.stock_ticker.StockTickerInteractionHandlerMixin",
     "compatibility.create.super_glue.LevelAccessor",
     "compatibility.create.super_glue.SuperGlueEntityMixin",
@@ -107,6 +106,7 @@
     "compatibility.create.contraptions.ContraptionVisualMixin",
     "compatibility.create.contraptions.VisualizationEventHandlerMixin",
     "compatibility.create.depot.DepotRendererMixin",
+    "compatibility.create.elevator_controls.ElevatorControlsHandlerMixin",
     "compatibility.create.factory_panel.FactoryPanelConnectionHandlerMixin",
     "compatibility.create.fluid_handling.PipeConnectionMixin",
     "compatibility.create.frogports.ChainConveyorInteractionHandlerMixin",

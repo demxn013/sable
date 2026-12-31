@@ -31,7 +31,7 @@ public abstract class OpenEndedPipeMixin {
     @Unique
     private BlockPos sable$plotOutputPos;
 
-    @Inject(method = "<init>", at = @At("TAIL"), remap = false)
+    @Inject(method = "<init>", at = @At("TAIL"))
     private void sable$saveCurrentPos(final BlockFace face, final CallbackInfo ci) {
         this.sable$plotOutputPos = this.outputPos;
     }

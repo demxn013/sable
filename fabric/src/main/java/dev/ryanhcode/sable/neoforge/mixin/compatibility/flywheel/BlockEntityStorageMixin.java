@@ -39,7 +39,7 @@ import java.util.Map;
 /**
  * Adds compatibility with Flywheel by redirecting the addition of {@link BlockEntityVisual BlockEntityVisuals} to {@link VisualEmbedding VisualEmbeddings} if they reside in a data plot.
  */
-@Mixin(value = BlockEntityStorage.class, remap = false)
+@Mixin(BlockEntityStorage.class)
 public abstract class BlockEntityStorageMixin extends Storage<BlockEntity> implements BlockEntityStorageExtension {
 
     // Storage for temporary pose values to avoid repeated allocation

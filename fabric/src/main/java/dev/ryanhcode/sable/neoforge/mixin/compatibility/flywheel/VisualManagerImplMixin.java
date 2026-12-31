@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-@Mixin(value = VisualManagerImpl.class, remap = false)
+@Mixin(VisualManagerImpl.class)
 public abstract class VisualManagerImplMixin<T, S extends Storage<T>> implements VisualManager<T> {
 
     @Shadow @Final private S storage;

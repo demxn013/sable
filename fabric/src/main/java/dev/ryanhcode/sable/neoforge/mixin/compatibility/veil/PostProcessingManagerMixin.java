@@ -12,7 +12,7 @@ import static org.lwjgl.opengl.GL11.GL_COLOR_BUFFER_BIT;
 import static org.lwjgl.opengl.GL11.GL_NEAREST;
 
 /** Matches the explicit color-only post resolves used by locked-upstream Veil 4.3.2. */
-@Mixin(value = PostProcessingManager.class, remap = false)
+@Mixin(PostProcessingManager.class)
 public abstract class PostProcessingManagerMixin {
     @Redirect(
             method = "runPipeline()V",

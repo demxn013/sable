@@ -15,7 +15,7 @@ public class ContraptionMixin {
     @WrapOperation(method = "getBlockEntityNBT", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/entity/BlockEntity;saveWithFullMetadata()Lnet/minecraft/nbt/CompoundTag;"))
     private CompoundTag sable$saveStickerNBT(final BlockEntity instance, final Operation<CompoundTag> original) {
         if (instance instanceof final StickerBlockEntityExtension extension) {
-            extension.sable$saveToContraption();
+            return extension.sable$saveToContraption();
         }
         return original.call(instance);
     }

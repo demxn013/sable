@@ -1,36 +1,36 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.inventory_manipulation;
 
-import com.google.common.base.Predicate;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.simibubi.create.foundation.blockEntity.behaviour.inventory.CapManipulationBehaviourBase;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
+import io.github.fabricators_of_create.porting_lib.util.StorageProvider;
 import net.createmod.catnip.math.BlockFace;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(CapManipulationBehaviourBase.class)
-public class CapManipulationBehaviourBaseMixin {
+public class CapManipulationBehaviourBaseMixin<T> {
 
-    @Shadow protected Predicate<BlockEntity> filter;
+    @Shadow
+    protected CapManipulationBehaviourBase.Filter<T> filter;
 
-    @Redirect(method = "findNewCapability", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;"))
-    public BlockEntity sable$findNewCapOnSubLevel(final Level level, final BlockPos blockPos) {
+    @WrapOperation(method = "findNewCapability", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/foundation/blockEntity/behaviour/inventory/CapManipulationBehaviourBase;getProvider(Lnet/minecraft/core/BlockPos;Z)Lio/github/fabricators_of_create/porting_lib/util/StorageProvider;"))
+    private StorageProvider<T> sable$findNewCapOnSubLevel(final CapManipulationBehaviourBase<?, ?> instance, final BlockPos blockPos, final boolean bypassSided, final Operation<StorageProvider<T>> original,
+                                                          @Local final Level level, @Local final BlockFace target) {
         final ActiveSableCompanion helper = Sable.HELPER;
-        return helper.runIncludingSubLevels(level, blockPos.getCenter(), true, helper.getContaining(level, blockPos), (subLevel, internalPos) -> {
-            final BlockEntity caughtBE = level.getBlockEntity(internalPos);
-            if (this.filter.apply(caughtBE)) {
-                return caughtBE;
-            }
-
-            return null;
+        final StorageProvider<T> found = helper.runIncludingSubLevels(level, blockPos.getCenter(), true, helper.getContaining(level, blockPos), (subLevel, internalPos) -> {
+            final StorageProvider<T> provider = original.call(instance, internalPos, bypassSided);
+            final Storage<T> storage = provider.get(target.getFace());
+            return storage != null && this.filter.test(storage, provider) ? provider : null;
         });
-    }
 
+        return found != null ? found : original.call(instance, blockPos, bypassSided);
+    }
 }

@@ -34,7 +34,7 @@ public abstract class ToolboxHandlerMixin {
     @Final
     public static WorldAttached<WeakHashMap<BlockPos, ToolboxBlockEntity>> toolboxes;
 
-    @Inject(method = "withinRange", at = @At("HEAD"), remap = false, cancellable = true)
+    @Inject(method = "withinRange", at = @At("HEAD"), cancellable = true)
     private static void sable$withinRangeToolBoxRedirect(final Player player, final ToolboxBlockEntity box, final CallbackInfoReturnable<Boolean> cir) {
         if (player.level() != box.getLevel())
             cir.setReturnValue(false);
@@ -43,7 +43,7 @@ public abstract class ToolboxHandlerMixin {
         cir.setReturnValue(ToolboxHandlerMixin.sable$getDistance(player.level(), player.position(), box.getBlockPos()) < maxRange * maxRange);
     }
 
-    @Inject(method = "getNearest", at = @At("HEAD"), remap = false, cancellable = true)
+    @Inject(method = "getNearest", at = @At("HEAD"), cancellable = true)
     private static void sable$getNearestToolBoxRedirect(final LevelAccessor world, final Player player, final int maxAmount, final CallbackInfoReturnable<List<ToolboxBlockEntity>> cir) {
         final Vec3 location = player.position();
         final double maxRange = getMaxRange(player);
