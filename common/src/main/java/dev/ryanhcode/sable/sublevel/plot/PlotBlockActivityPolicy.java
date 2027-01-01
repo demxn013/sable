@@ -19,7 +19,8 @@ public final class PlotBlockActivityPolicy {
     }
 
     public static boolean shouldProcess(final Level level, final BlockPos pos, final boolean original) {
-        if (original || !(level instanceof final ServerLevel serverLevel)) {
+        // Lithium gives sleeping block entities a null position so that they don't tick
+        if (original || pos == null || !(level instanceof final ServerLevel serverLevel)) {
             return original;
         }
         final SubLevelContainer container = SubLevelContainer.getContainer(serverLevel);

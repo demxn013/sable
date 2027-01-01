@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.packs.PackType;
 import net.minecraftforge.fml.config.ModConfig;
 
@@ -42,7 +43,9 @@ public final class SableFabric implements ModInitializer {
         helper.registerReloadListener(new ResourceReloadDelegate(DimensionPhysicsData.ReloadListener.ID, DimensionPhysicsData.ReloadListener.INSTANCE));
         helper.registerReloadListener(new ResourceReloadDelegate(FloatingBlockMaterialDataHandler.ReloadListener.ID, FloatingBlockMaterialDataHandler.ReloadListener.INSTANCE));
 
-        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> SableCommonEvents.syncDataPacket(SablePacketManager.player(player)));
+        // The event fires before the game sends its tags, which the physics properties refer to, so wait for the running task to finish
+        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> player.server.tell(new TickTask(player.server.getTickCount(),
+                () -> SableCommonEvents.syncDataPacket(SablePacketManager.player(player)))));
 
         ForgeConfigRegistry.INSTANCE.register(Sable.MOD_ID, ModConfig.Type.COMMON, SableConfig.SPEC);
         ForgeConfigRegistry.INSTANCE.register(Sable.MOD_ID, ModConfig.Type.SERVER, SableServerConfig.SPEC);
