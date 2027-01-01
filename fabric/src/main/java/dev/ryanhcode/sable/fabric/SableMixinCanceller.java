@@ -9,6 +9,12 @@ import java.util.List;
  * Sable's own SodiumWorldRendererMixin fires the same Veil render stage instead.
  */
 public class SableMixinCanceller implements MixinCanceller {
+    static {
+        // Veil's editor overlay crashes the game when a key press renders a frame, such as Enter on "Join Server".
+        // Set here because it has to happen before Veil's first class loads.
+        System.setProperty("veil.disableImgui", "true");
+    }
+
     @Override
     public boolean shouldCancel(final List<String> targetClassNames, final String mixinClassName) {
         return mixinClassName.equals("foundry.veil.fabric.mixin.client.stage.sodium.SodiumWorldRendererMixin");
