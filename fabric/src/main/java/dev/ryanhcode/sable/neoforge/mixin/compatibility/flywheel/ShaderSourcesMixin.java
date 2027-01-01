@@ -73,6 +73,7 @@ public class ShaderSourcesMixin {
     private static Map<ResourceLocation, ResourceLocation> sable$sourceAliases() {
         final Map<ResourceLocation, ResourceLocation> aliases = new LinkedHashMap<>();
         sable$alias(aliases, "internal/common.vert");
+        sable$alias(aliases, "internal/api_impl.frag");
         sable$alias(aliases, "internal/api_impl.glsl");
         sable$alias(aliases, "internal/light_lut.glsl");
         sable$alias(aliases, "internal/instancing/light.glsl");

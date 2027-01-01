@@ -1,5 +1,11 @@
 package dev.ryanhcode.sable.network.tcp;
 
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import dev.ryanhcode.sable.network.codec.StreamCodec;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
@@ -27,7 +33,7 @@ public final class SablePacketManager {
     private static final Map<Class<?>, StreamCodec<? super FriendlyByteBuf, ?>> CODECS = new ConcurrentHashMap<>();
     private static final List<Runnable> CLIENT_RECEIVERS = new ArrayList<>();
 
-    public <P extends SableTCPPacket> void registerClientbound(
+    public <P extends CustomPacketPayload> void registerClientbound(
             final CustomPacketPayload.Type<P> type,
             final StreamCodec<? super FriendlyByteBuf, P> codec,
             final BiConsumer<P, PacketContext> handler) {
@@ -35,10 +41,10 @@ public final class SablePacketManager {
         CLIENT_RECEIVERS.add(() -> ClientReceiver.register(type.id(), codec, handler));
     }
 
-    public <P extends SableTCPPacket> void registerServerbound(
+    public <P extends CustomPacketPayload> void registerServerbound(
             final CustomPacketPayload.Type<P> type,
             final StreamCodec<? super FriendlyByteBuf, P> codec,
-            final BiConsumer<P, PacketContext> handler) {
+            final BiConsumer<P, ServerPacketContext> handler) {
         this.registerCodec(type, codec);
         ServerPlayNetworking.registerGlobalReceiver(type.id(), (server, player, listener, buffer, sender) -> {
             final P packet = codec.decode(buffer);
@@ -46,7 +52,7 @@ public final class SablePacketManager {
         });
     }
 
-    private <P extends SableTCPPacket> void registerCodec(final CustomPacketPayload.Type<P> type, final StreamCodec<? super FriendlyByteBuf, P> codec) {
+    private <P extends CustomPacketPayload> void registerCodec(final CustomPacketPayload.Type<P> type, final StreamCodec<? super FriendlyByteBuf, P> codec) {
         if (CODECS.putIfAbsent(type.packetClass(), codec) != null) {
             throw new IllegalArgumentException("Duplicate packet: " + type.id());
         }
@@ -61,8 +67,8 @@ public final class SablePacketManager {
     }
 
     @SuppressWarnings("unchecked")
-    private static FriendlyByteBuf encode(final SableTCPPacket packet) {
-        final StreamCodec<? super FriendlyByteBuf, SableTCPPacket> codec = (StreamCodec<? super FriendlyByteBuf, SableTCPPacket>) CODECS.get(packet.getClass());
+    private static FriendlyByteBuf encode(final CustomPacketPayload packet) {
+        final StreamCodec<? super FriendlyByteBuf, CustomPacketPayload> codec = (StreamCodec<? super FriendlyByteBuf, CustomPacketPayload>) CODECS.get(packet.getClass());
         if (codec == null) {
             throw new IllegalStateException("Packet was never registered: " + packet.getClass().getName());
         }
@@ -75,6 +81,22 @@ public final class SablePacketManager {
         return packet -> player.connection.send(clientboundVanillaPacket(packet));
     }
 
+    public static PacketSink all(final MinecraftServer server) {
+        return packet -> server.getPlayerList().broadcastAll(clientboundVanillaPacket(packet));
+    }
+
+    public static PacketSink tracking(final ServerLevel level, final BlockPos pos) {
+        return packet -> PlayerLookup.tracking(level, pos).forEach(player -> player(player).sendPacket(packet));
+    }
+
+    public static PacketSink tracking(final BlockEntity blockEntity) {
+        return tracking((ServerLevel) blockEntity.getLevel(), blockEntity.getBlockPos());
+    }
+
+    public static PacketSink tracking(final Entity entity) {
+        return packet -> PlayerLookup.tracking(entity).forEach(player -> player(player).sendPacket(packet));
+    }
+
     public static PacketSink server() {
         return packet -> ClientReceiver.send(packet.type().id(), encode(packet));
     }
@@ -82,18 +104,18 @@ public final class SablePacketManager {
     /**
      * Converts a packet to a vanilla custom-payload packet, so it can keep its order inside a vanilla bundle with chunk data.
      */
-    public static Packet<ClientGamePacketListener> clientboundVanillaPacket(final SableTCPPacket packet) {
+    public static Packet<ClientGamePacketListener> clientboundVanillaPacket(final CustomPacketPayload packet) {
         return ServerPlayNetworking.createS2CPacket(packet.type().id(), encode(packet));
     }
 
     @FunctionalInterface
     public interface PacketSink {
-        void sendPacket(SableTCPPacket packet);
+        void sendPacket(CustomPacketPayload packet);
     }
 
-    private record ServerPacketContext(ServerPlayer player) implements PacketContext {
+    public record ServerPacketContext(ServerPlayer player) implements PacketContext {
         @Override
-        public Level level() {
+        public ServerLevel level() {
             return this.player.serverLevel();
         }
     }
@@ -103,7 +125,7 @@ public final class SablePacketManager {
      */
     private static final class ClientReceiver implements PacketContext {
 
-        private static <P extends SableTCPPacket> void register(final ResourceLocation id, final StreamCodec<? super FriendlyByteBuf, P> codec, final BiConsumer<P, PacketContext> handler) {
+        private static <P extends CustomPacketPayload> void register(final ResourceLocation id, final StreamCodec<? super FriendlyByteBuf, P> codec, final BiConsumer<P, PacketContext> handler) {
             ClientPlayNetworking.registerGlobalReceiver(id, (minecraft, listener, buffer, sender) -> {
                 final P packet = codec.decode(buffer);
                 // Bundled packets arrive on the main thread and must be handled in order with the chunk data around them
