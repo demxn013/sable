@@ -116,6 +116,7 @@
     "prevent_freezing.BiomeMixin",
     "prevent_overgrowth.VineBlockMixin",
     "punching.ItemInvoker",
+    "punching.PlayerAttributesMixin",
     "respawn_point.ServerPlayerMixin",
     "respawn_point.sleeping.LivingEntityMixin",
     "respawn_point.sleeping.ServerPlayerMixin",

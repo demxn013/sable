@@ -36,7 +36,6 @@ public final class SableFabric implements ModInitializer {
 
         SableAttributes.PUNCH_STRENGTH = Registry.register(BuiltInRegistries.ATTRIBUTE, Sable.sablePath(SableAttributes.PUNCH_STRENGTH_NAME), SableAttributes.PUNCH_STRENGTH_ATTRIBUTE);
         SableAttributes.PUNCH_COOLDOWN = Registry.register(BuiltInRegistries.ATTRIBUTE, Sable.sablePath(SableAttributes.PUNCH_COOLDOWN_NAME), SableAttributes.PUNCH_COOLDOWN_ATTRIBUTE);
-        SableAttributes.register();
 
         final ResourceManagerHelper helper = ResourceManagerHelper.get(PackType.SERVER_DATA);
         helper.registerReloadListener(new ResourceReloadDelegate(PhysicsBlockPropertiesDefinitionLoader.ID, PhysicsBlockPropertiesDefinitionLoader.INSTANCE));

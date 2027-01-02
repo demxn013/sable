@@ -63,10 +63,6 @@ accessible field net/minecraft/client/particle/Particle xd D
 accessible field net/minecraft/client/particle/Particle yd D
 accessible field net/minecraft/client/particle/Particle zd D
 
-# Attributes
-accessible field net/minecraft/world/entity/ai/attributes/AttributeSupplier instances Ljava/util/Map;
-mutable field net/minecraft/world/entity/ai/attributes/AttributeSupplier instances Ljava/util/Map;
-
 # Entity Storage
 accessible field net/minecraft/server/level/ServerLevel entityManager Lnet/minecraft/world/level/entity/PersistentEntitySectionManager;
 accessible field net/minecraft/world/level/entity/PersistentEntitySectionManager sectionStorage Lnet/minecraft/world/level/entity/EntitySectionStorage;

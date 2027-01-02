@@ -17,12 +17,14 @@ import dev.ryanhcode.sable.api.physics.object.rope.RopeHandle;
 import dev.ryanhcode.sable.api.physics.object.rope.RopePhysicsObject;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.index.SableAttributes;
 import dev.ryanhcode.sable.mixinterface.entity.entity_sublevel_collision.EntityMovementExtension;
 import dev.ryanhcode.sable.api.entity.EntitySubLevelUtil;
 import dev.ryanhcode.sable.mixinhelpers.entity.entity_riding_sub_level_vehicle.EntityRidingSubLevelVehicleHelper;
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.GameTest;
@@ -33,6 +35,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaterniond;
@@ -46,6 +49,16 @@ public final class PhysicsTest {
     }
 
     /** Runtime proof for the admitted production Entity.move collision redirect. */
+    /** Other mods replace the player's default attributes with a fresh copy, which must keep the punch attributes. */
+    @GameTest(template = "fabric-gametest-api-v1:empty")
+    public static void testPunchAttributesSurviveReplacement(final GameTestHelper helper) {
+        FabricDefaultAttributeRegistry.register(EntityType.PLAYER, Player.createAttributes());
+        final Player player = helper.makeMockPlayer();
+        helper.assertTrue(player.getAttribute(SableAttributes.PUNCH_STRENGTH) != null, "Punch strength is missing");
+        helper.assertTrue(SableAttributes.getPushCooldownTicks(player) == 0, "Unexpected punch cooldown");
+        helper.succeed();
+    }
+
     @GameTest(template = "sable:physicstest.gravity")
     public static void testEntitySubLevelTracking(final GameTestHelper helper) {
         final ServerSubLevelContainer container = requireContainer(helper.getLevel());

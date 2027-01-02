@@ -1,12 +1,10 @@
 package dev.ryanhcode.sable.index;
 
-import com.google.common.collect.ImmutableMap;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.*;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 
-import java.util.Map;
 import java.util.Objects;
 
 public class SableAttributes {
@@ -22,23 +20,6 @@ public class SableAttributes {
      */
     public static Attribute PUNCH_STRENGTH;
     public static Attribute PUNCH_COOLDOWN;
-
-    public static void register() {
-
-        final AttributeSupplier supplier = DefaultAttributes.getSupplier(EntityType.PLAYER);
-
-        final Map<Attribute, AttributeInstance> additionalInstances = AttributeSupplier.builder()
-                .add(PUNCH_STRENGTH)
-                .add(PUNCH_COOLDOWN)
-                .build().instances;
-
-        // java was tweaking with generics
-        //noinspection unchecked,rawtypes
-        supplier.instances = (Map<Attribute, AttributeInstance>) (ImmutableMap) ImmutableMap.builder()
-                .putAll(supplier.instances)
-                .putAll(additionalInstances)
-                .buildKeepingLast();
-    }
 
     public static int getPushCooldownTicks(final LivingEntity entity) {
         return Mth.ceil(Objects.requireNonNull(entity.getAttribute(PUNCH_COOLDOWN)).getValue() * 20);
