@@ -78,6 +78,10 @@ public class RapierPhysicsPipeline implements PhysicsPipeline {
 
     private final ServerLevel level;
     private final LevelAccelerator accelerator;
+    /**
+     * Blocks can change while their own chunk is still loading, so waiting for a chunk in a block change can deadlock
+     */
+    private final LevelAccelerator loadedChunksAccelerator;
     private final RapierVoxelColliderBakery colliderBakery;
     private final Int2ObjectMap<ServerSubLevel> activeSubLevels = new Int2ObjectArrayMap<>();
     private final Object2ObjectMap<KinematicContraption, TrackedKinematicContraption> activeContraptions = new Object2ObjectOpenHashMap<>();
@@ -89,6 +93,7 @@ public class RapierPhysicsPipeline implements PhysicsPipeline {
     public RapierPhysicsPipeline(final ServerLevel level) {
         this.level = level;
         this.accelerator = new LevelAccelerator(level);
+        this.loadedChunksAccelerator = new LevelAccelerator(level, false);
         this.colliderBakery = new RapierVoxelColliderBakery(this.accelerator);
         this.recentCollisions.defaultReturnValue(-1);
         this.poseCache = new double[7];
@@ -383,6 +388,8 @@ public class RapierPhysicsPipeline implements PhysicsPipeline {
      */
     @Override
     public void handleBlockChange(final SectionPos sectionPos, final LevelChunkSection chunk, int x, int y, int z, final BlockState oldState, final BlockState newState) {
+        this.loadedChunksAccelerator.clearCache();
+
         x = (sectionPos.x() << 4) + x;
         y = (sectionPos.y() << 4) + y;
         z = (sectionPos.z() << 4) + z;
@@ -391,15 +398,15 @@ public class RapierPhysicsPipeline implements PhysicsPipeline {
 
         for (final Direction dir : Direction.values()) {
             final BlockPos pos = globalBlockPos.relative(dir);
-            final VoxelNeighborhoodState state = VoxelNeighborhoodState.getState(this.accelerator, pos, null);
-            final RapierVoxelColliderData colliderData = this.colliderBakery.getPhysicsDataForBlock(this.level.getBlockState(pos));
+            final VoxelNeighborhoodState state = VoxelNeighborhoodState.getState(this.loadedChunksAccelerator, pos, null);
+            final RapierVoxelColliderData colliderData = this.colliderBakery.getPhysicsDataForBlock(this.loadedChunksAccelerator.getBlockState(pos));
 
             final int colliderValue = colliderData == null ? 0 : colliderData.handle() + 1;
             Rapier3D.changeBlock(this.scene.handle(), pos.getX(), pos.getY(), pos.getZ(), packBlockState(state, colliderValue));
         }
 
         // do it for the block without offset
-        final VoxelNeighborhoodState state = VoxelNeighborhoodState.getState(this.accelerator, globalBlockPos, null);
+        final VoxelNeighborhoodState state = VoxelNeighborhoodState.getState(this.loadedChunksAccelerator, globalBlockPos, null);
         final RapierVoxelColliderData colliderData = this.colliderBakery.getPhysicsDataForBlock(newState);
 
         final int colliderValue = colliderData == null ? 0 : colliderData.handle() + 1;

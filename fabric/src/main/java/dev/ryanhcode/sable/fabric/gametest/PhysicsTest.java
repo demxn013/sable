@@ -24,6 +24,7 @@ import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -155,6 +156,19 @@ public final class PhysicsTest {
             SableTestHelper.removeSubLevel(container, subLevel);
             helper.succeed();
         });
+    }
+
+    /** Dimensional Doors places blocks while their chunk loads. Waiting for a chunk there froze the server. */
+    @GameTest(template = "sable:physicstest.gravity")
+    public static void testBlockChangeDoesNotLoadChunks(final GameTestHelper helper) {
+        final ServerLevel level = helper.getLevel();
+        final SectionPos section = SectionPos.of(helper.absolutePos(BlockPos.ZERO)).offset(1000, 0, 1000);
+        requireContainer(level).physicsSystem().getPipeline().handleBlockChange(section, null, 0, 0, 0,
+                Blocks.AIR.defaultBlockState(), Blocks.STONE.defaultBlockState());
+        if (level.getChunkSource().getChunkNow(section.x(), section.z()) != null) {
+            helper.fail("A block change loaded its chunk");
+        }
+        helper.succeed();
     }
 
     @GameTest(template = "sable:physicstest.continuouscollision")

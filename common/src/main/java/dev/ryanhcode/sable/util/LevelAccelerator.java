@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.material.FluidState;
-import org.jetbrains.annotations.NotNull;
+import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -25,6 +25,7 @@ public class LevelAccelerator implements BlockGetter {
     public static final boolean USE_CACHE_MAP = false;
 
     private final Level level;
+    private final boolean waitForChunks;
     private long cachedChunkPos = 0L;
     private LevelChunk cachedChunkObj = null;
     private final int minBuildHeight;
@@ -33,7 +34,16 @@ public class LevelAccelerator implements BlockGetter {
     private final Long2ObjectMap<LevelChunk> cachedLevelChunks = new Long2ObjectOpenHashMap<>();
 
     public LevelAccelerator(final Level level) {
+        this(level, true);
+    }
+
+    /**
+     * @param waitForChunks whether to load missing chunks and wait for them. If false, {@link #getChunk} returns null
+     *                      for server chunks that aren't fully loaded, and their blocks read as air.
+     */
+    public LevelAccelerator(final Level level, final boolean waitForChunks) {
         this.level = level;
+        this.waitForChunks = waitForChunks;
         this.minBuildHeight = level.getMinBuildHeight();
         this.maxBuildHeight = level.getMaxBuildHeight();
         this.minSection = level.getMinSection();
@@ -57,13 +67,13 @@ public class LevelAccelerator implements BlockGetter {
 
     @Override
     public @Nullable BlockEntity getBlockEntity(final BlockPos blockPos) {
-        return this.level.getBlockEntity(blockPos);
+        return this.getChunk(blockPos) == null ? null : this.level.getBlockEntity(blockPos);
     }
 
     @Override
     public BlockState getBlockState(final BlockPos pos) {
         final LevelChunk chunk = this.getChunk(pos);
-        return this.getBlockState(chunk, pos);
+        return chunk == null ? Blocks.AIR.defaultBlockState() : this.getBlockState(chunk, pos);
     }
 
     /**
@@ -86,7 +96,7 @@ public class LevelAccelerator implements BlockGetter {
     public FluidState getFluidState(final BlockPos pos) {
         final LevelChunk chunk = this.getChunk(pos);
 
-        return chunk.getFluidState(pos);
+        return chunk == null ? Fluids.EMPTY.defaultFluidState() : chunk.getFluidState(pos);
     }
 
     public LevelChunk getChunk(final BlockPos pos) {
@@ -114,7 +124,7 @@ public class LevelAccelerator implements BlockGetter {
         return chunk;
     }
 
-    private @NotNull LevelChunk grabChunkFast(final int chunkX, final int chunkZ, final long pos) {
+    private @Nullable LevelChunk grabChunkFast(final int chunkX, final int chunkZ, final long pos) {
         if (this.level.isClientSide) {
             return this.level.getChunk(chunkX, chunkZ);
         }
@@ -131,7 +141,7 @@ public class LevelAccelerator implements BlockGetter {
                 return res;
         }
 
-        return this.level.getChunk(chunkX, chunkZ);
+        return this.waitForChunks ? this.level.getChunk(chunkX, chunkZ) : null;
     }
 
     public boolean isOutsideBuildHeight(final Vec3i pos) {
